@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobilità UNIPD 2027/28 — IN2939 Optimizer</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --border: #334155; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 24px; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p.sub { color: var(--muted); margin: 0 0 20px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select { width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: #0f172a; color: var(--text); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; background: #0ea5e922; color: var(--accent); border: 1px solid #38bdf844; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Mobilità UNIPD 2027/28 — Mathematical Engineering (IN2939)</h1>
+    <p class="sub">Starter statico per GitHub Pages: carica i dataset JSON anonimizzati (`53` destinazioni, `125` requisiti linguistici).</p>
+
+    <div class="panel">
+      <div class="grid">
+        <div>
+          <label for="votoTriennale">Voto laurea triennale (Profilo 3)</label>
+          <input id="votoTriennale" type="number" min="66" max="111" value="111">
+        </div>
+        <div>
+          <label for="filtroBando">Bando</label>
+          <select id="filtroBando">
+            <option value="ALL">Tutti i bandi</option>
+            <option value="Ulisse">Ulisse</option>
+            <option value="Erasmus_Ingegneria">Erasmus+ Ingegneria</option>
+            <option value="Erasmus_Ateneo">Erasmus+ Ateneo</option>
+            <option value="Erasmus_KA171">Erasmus+ KA171</option>
+          </select>
+        </div>
+        <div>
+          <label for="cercaSede">Cerca sede / paese</label>
+          <input id="cercaSede" type="text" placeholder="Es. Boston, Sydney, Bonn...">
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div id="status" style="margin-bottom:10px;color:var(--muted);font-size:13px;">Caricamento dati...</div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Sede</th>
+              <th>Paese</th>
+              <th>Bando</th>
+              <th>Tier</th>
+              <th>Posti LM 27/28</th>
+              <th>Mesi</th>
+              <th>R_26 -> R_27</th>
+              <th>Certificati caricati</th>
+            </tr>
+          </thead>
+          <tbody id="rowsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function init() {
+      const [destRes, langRes] = await Promise.all([
+        fetch("data/destinations_2728.json"),
+        fetch("data/requisiti_linguistici_dettaglio.json")
+      ]);
+      const destJson = await destRes.json();
+      const langJson = await langRes.json();
+      const dests = destJson.destinazioni || [];
+      const reqs = langJson.requisiti || [];
+
+      const reqCount = {};
+      reqs.forEach(r => {
+        const k = r.codice_sede + "|" + r.n_accordo;
+        reqCount[k] = (reqCount[k] || 0) + 1;
+      });
+
+      function render() {
+        const bando = document.getElementById("filtroBando").value;
+        const q = document.getElementById("cercaSede").value.trim().toLowerCase();
+        const filtered = dests.filter(d => {
+          if (bando !== "ALL" && d.programma_db !== bando) return false;
+          if (q && !(d.nome + " " + d.paese + " " + d.codice_sede).toLowerCase().includes(q)) return false;
+          return true;
+        });
+        document.getElementById("status").textContent = `Mostrate ${filtered.length} di ${dests.length} destinazioni.`;
+        document.getElementById("rowsBody").innerHTML = filtered.map(d => {
+          const r26 = d.r_domanda_1a != null ? d.r_domanda_1a + "x" : "Nuovo";
+          const r27 = d.r_2728_proiettato != null ? d.r_2728_proiettato + "x" : "-";
+          const k = d.codice_sede + "|" + d.n_accordo;
+          return `<tr>
+            <td><strong>${d.nome}</strong><div style="font-size:11px;color:#94a3b8;">${d.codice_sede}</div></td>
+            <td>${d.paese}</td>
+            <td><span class="badge">${d.programma_db}</span></td>
+            <td>${d.tier}</td>
+            <td>${d.posti_lm_2728 ?? "-"}</td>
+            <td>${d.mesi_per_posto_2728 ?? "-"}</td>
+            <td>${r26} -> ${r27}</td>
+            <td>${reqCount[k] || 0} regole</td>
+          </tr>`;
+        }).join("");
+      }
+
+      document.getElementById("filtroBando").addEventListener("change", render);
+      document.getElementById("cercaSede").addEventListener("input", render);
+      render();
+    }
+    init().catch(err => {
+      document.getElementById("status").textContent = "Errore caricamento dati (avvia un server HTTP locale o GitHub Pages): " + err;
+    });
+  </script>
+</body>
+</html>
