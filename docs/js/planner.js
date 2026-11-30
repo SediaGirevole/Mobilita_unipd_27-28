@@ -1,0 +1,228 @@
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.UnipdPlanner = factory();
+  }
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const TIER_RANK = {
+    'Tier 1': 1,
+    'Tier 2': 2,
+    'Tier 3': 3,
+    'Backup': 4,
+    'Non valutata': 5,
+    'Esclusa': 99
+  };
+
+  function getTierRank(tier) {
+    return TIER_RANK[tier] || 5;
+  }
+
+  function compareCandidates(a, b) {
+    if (a.tierRank !== b.tierRank) return a.tierRank - b.tierRank;
+    if (a.eval.gap_linguistico !== b.eval.gap_linguistico) {
+      return a.eval.gap_linguistico - b.eval.gap_linguistico;
+    }
+    const rA = a.dest.r_2728_proiettato != null ? Number(a.dest.r_2728_proiettato) : 99;
+    const rB = b.dest.r_2728_proiettato != null ? Number(b.dest.r_2728_proiettato) : 99;
+    if (rA !== rB) return rA - rB;
+    return (b.dest.posti_lm_2728 || 0) - (a.dest.posti_lm_2728 || 0);
+  }
+
+  function supportsSemester(dest, sem) {
+    const s = dest.semestri_compatibili || '';
+    if (!s) return true;
+    if (sem === '1S') return s.includes('1S');
+    if (sem === '2S') return s.includes('2S');
+    return true;
+  }
+
+  function planDistribution(dests, evalMap, tierMap, options) {
+    const opts = {
+      mode: options.mode || 'prudente', // 'prudente' | 'ambiziosa'
+      includeCond: Boolean(options.includeCond),
+      allowUnratedAsParachute: Boolean(options.allowUnratedAsParachute),
+      doubleMobility: Boolean(options.doubleMobility)
+    };
+
+    const candidates = [];
+    for (const d of dests) {
+      const ev = evalMap.get(d.portale_idx);
+      if (!ev) continue;
+      if (d.posti_lm_2728 === 0) continue;
+      if (ev.stato === 'NO') continue;
+      if (ev.stato === 'COND' && !opts.includeCond) continue;
+
+      const userTier = tierMap[d.portale_idx] || 'Non valutata';
+      if (userTier === 'Esclusa') continue;
+      if (userTier === 'Non valutata' && !opts.allowUnratedAsParachute) continue;
+
+      candidates.push({
+        dest: d,
+        eval: ev,
+        userTier,
+        tierRank: getTierRank(userTier)
+      });
+    }
+
+    candidates.sort(compareCandidates);
+
+    const byBando = {
+      Ulisse: candidates.filter(c => c.dest.programma_db === 'Ulisse'),
+      Erasmus_Ingegneria: candidates.filter(c => c.dest.programma_db === 'Erasmus_Ingegneria'),
+      Erasmus_Ateneo: candidates.filter(c => c.dest.programma_db === 'Erasmus_Ateneo'),
+      Erasmus_KA171: candidates.filter(c => c.dest.programma_db === 'Erasmus_KA171')
+    };
+
+    // Selezione base per bando
+    function pickForBando(list, maxCount, uniqueCodiceSede) {
+      const picked = [];
+      const seenCodes = new Set();
+      for (const c of list) {
+        if (picked.length >= maxCount) break;
+        if (uniqueCodiceSede && seenCodes.has(c.dest.codice_sede)) continue;
+        // Se non è allowUnratedAsParachute, già filtrato; ma se è allowUnratedAsParachute,
+        // preferiamo non mettere "Non valutata" se ci sono già scelte classificate, a meno che non servano
+        picked.push(c);
+        seenCodes.add(c.dest.codice_sede);
+      }
+      return picked;
+    }
+
+    const plan = {
+      Ulisse: pickForBando(byBando.Ulisse, 2, true),
+      Erasmus_Ingegneria: pickForBando(byBando.Erasmus_Ingegneria, 2, false),
+      Erasmus_Ateneo: [],
+      Erasmus_KA171: pickForBando(byBando.Erasmus_KA171, 1, false)
+    };
+
+    // Prevalenza Ateneo -> Scuola:
+    // Non abbinare in Ateneo una meta di Tier inferiore rispetto alle mete proposte in Ingegneria
+    const bestIngRank = plan.Erasmus_Ingegneria.length > 0
+      ? Math.min(...plan.Erasmus_Ingegneria.map(c => c.tierRank))
+      : 99;
+
+    const ateneoCompatible = byBando.Erasmus_Ateneo.filter(c => c.tierRank <= bestIngRank);
+    plan.Erasmus_Ateneo = pickForBando(ateneoCompatible, 2, false);
+
+    // Se Ateneo non aveva mete <= bestIngRank, ma ha mete valide, le segnaliamo comunque?
+    // Le specifiche dicono: "non abbina in Ateneo una meta di Tier inferiore rispetto alle mete proposte in Ingegneria
+    // (oppure avvisa esplicitamente di non accettare Ateneo in caso di doppia vittoria)."
+    let ateneoSkippedWarning = null;
+    if (plan.Erasmus_Ateneo.length === 0 && byBando.Erasmus_Ateneo.length > 0 && bestIngRank < 99) {
+      ateneoSkippedWarning = `Prevalenza Ateneo → Scuola: le sedi idonee in Ateneo hanno Tier inferiore rispetto alla 1ª scelta di Ingegneria (${plan.Erasmus_Ingegneria[0].userTier}). Per evitare che Ateneo prevalga d'ufficio su Ingegneria, il motore non le ha abbinate automaticamente.`;
+    }
+
+    // Controllo Vincolo Paracadute (almeno 1 scelta con accessibilità Alta)
+    const allPicked = () => [
+      ...plan.Ulisse,
+      ...plan.Erasmus_Ingegneria,
+      ...plan.Erasmus_Ateneo,
+      ...plan.Erasmus_KA171
+    ];
+
+    let hasAlta = allPicked().some(c => c.eval.accessibilita === 'Alta');
+
+    const alerts = [];
+
+    if (opts.mode === 'prudente' && !hasAlta) {
+      // Cerca la migliore sede con accessibilità Alta disponibile nei bandi principali
+      const altaPool = candidates.filter(c => c.eval.accessibilita === 'Alta');
+      if (altaPool.length > 0) {
+        let injected = false;
+        // Prova prima a inserirla come 2a scelta in Ingegneria, poi Ulisse, poi Ateneo (rispettando prevalenza)
+        const tryInject = (bandoKey, maxSlots, uniqueCode, checkPrevalenza) => {
+          if (injected) return;
+          const pool = altaPool.filter(c => {
+            if (c.dest.programma_db !== bandoKey) return false;
+            if (checkPrevalenza && c.tierRank > bestIngRank) return false;
+            if (uniqueCode && plan[bandoKey].some(p => p.dest.codice_sede === c.dest.codice_sede && p.dest.portale_idx !== c.dest.portale_idx)) {
+              // ok se sostituisce la 2a scelta, ma non deve duplicare la 1a scelta
+              if (plan[bandoKey][0] && plan[bandoKey][0].dest.codice_sede === c.dest.codice_sede) return false;
+            }
+            return true;
+          });
+          if (pool.length === 0) return;
+          const bestAlta = pool[0];
+          if (plan[bandoKey].length < maxSlots) {
+            plan[bandoKey].push(bestAlta);
+          } else {
+            plan[bandoKey][maxSlots - 1] = bestAlta;
+          }
+          injected = true;
+        };
+
+        tryInject('Erasmus_Ingegneria', 2, false, false);
+        tryInject('Ulisse', 2, true, false);
+        tryInject('Erasmus_Ateneo', 2, false, true);
+
+        hasAlta = allPicked().some(c => c.eval.accessibilita === 'Alta');
+        if (injected) {
+          alerts.push({
+            type: 'ok',
+            text: 'Vincolo Paracadute attivo (Modalità Prudente): inserita una sede ad Alta Accessibilità per garantire una rete di sicurezza.'
+          });
+        }
+      }
+    }
+
+    if (hasAlta) {
+      if (alerts.length === 0) {
+        alerts.push({
+          type: 'ok',
+          text: 'Copertura Paracadute soddisfatta: almeno una destinazione selezionata rientra nella fascia di Alta Accessibilità.'
+        });
+      }
+    } else {
+      alerts.push({
+        type: 'warn',
+        text: opts.mode === 'prudente'
+          ? 'Nessuna destinazione idonea raggiunge la fascia Alta Accessibilità con il profilo attuale (prova ad attivare "Non valutata come paracadute" o verifica i requisiti linguistici).'
+          : 'Modalità Ambiziosa: nessuna delle sedi selezionate ha Alta Accessibilità. Rischio elevato di rimanere senza assegnazione.'
+      });
+    }
+
+    if (ateneoSkippedWarning) {
+      alerts.push({ type: 'warn', text: ateneoSkippedWarning });
+    }
+
+    // Verifica Ulisse Art. 6.1 Doppia Mobilità
+    if (opts.doubleMobility) {
+      const picked = allPicked();
+      const has1S = picked.some(c => supportsSemester(c.dest, '1S'));
+      const has2S = picked.some(c => supportsSemester(c.dest, '2S'));
+      const only2SUlisse = plan.Ulisse.filter(c => (c.dest.semestri_compatibili || '') === '2S');
+
+      if (!has1S || !has2S) {
+        alerts.push({
+          type: 'err',
+          text: 'Doppia Mobilità (Art. 6.1): le scelte proposte non coprono entrambi i semestri (1S e 2S). Ricorda che l\'anticipo 2° -> 1° semestre è vietato.'
+        });
+      } else if (only2SUlisse.length > 0) {
+        alerts.push({
+          type: 'warn',
+          text: `Doppia Mobilità (Art. 6.1): ${only2SUlisse.map(c => c.dest.nome).join(', ')} è vincolata al solo 2° semestre (anticipo al 1° vietato); abbinala a una meta Erasmus+ nel 1° semestre.`
+        });
+      } else {
+        alerts.push({
+          type: 'ok',
+          text: 'Doppia Mobilità (Art. 6.1): incastro semestrale 1° + 2° semestre compatibile.'
+        });
+      }
+    }
+
+    return {
+      plan,
+      alerts,
+      totalEligible: candidates.length
+    };
+  }
+
+  return {
+    TIER_RANK,
+    getTierRank,
+    planDistribution
+  };
+}));
