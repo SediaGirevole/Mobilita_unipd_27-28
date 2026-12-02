@@ -528,8 +528,8 @@
             <strong>${d.posti_lm_2728 ?? '-'}</strong> posti
             <div class="dest-meta">${d.mesi_per_posto_2728 ?? '-'} mesi</div>
           </td>
-          <td class="mono">
-            ${r26} &rarr; <strong>${r27}</strong>
+          <td class="mono" title="Idonei per posto nel 2026/27 (R26) vs proiezione sui posti 2027/28 (R27)">
+            <span style="font-size:11px;color:var(--muted);">26/27:</span> ${r26} &rarr; <span style="font-size:11px;color:var(--muted);">27/28:</span> <strong>${r27}</strong>
             <div class="dest-meta">${escapeHtml(subInfo + p2aInfo) || 'Nessun subentro'}</div>
             ${bollinoBadgeHtml(bEntry)}
           </td>
