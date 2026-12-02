@@ -126,7 +126,7 @@
       whatif_gap: n => `Riduce gap su ${n} sedi già idonee`,
 
       tl_title: 'Costruttore Tier List (Trascina o usa T1 / T2 / T3)',
-      tl_sub: 'Trascina le sedi dalla colonna sinistra ai tre Tier a destra, oppure usa i pulsanti rapidi. Salvataggio automatico su <code>localStorage</code>.',
+      tl_sub: 'Trascina le sedi dalla colonna sinistra ai tre Tier a destra, oppure usa i pulsanti rapidi. Salvataggio automatico su <code>localStorage</code>: prima di chiudere la pagina (soprattutto in navigazione privata o cambiando dispositivo), usa <strong>Esporta JSON</strong> per salvare una copia delle tue scelte e <strong>Importa JSON</strong> per ricaricarle.',
       tl_preset: 'Carica Preset IN2939',
       tl_export: 'Esporta JSON',
       tl_import: 'Importa JSON',
@@ -296,7 +296,7 @@
       whatif_gap: n => `Reduces gap on ${n} already-eligible sites`,
 
       tl_title: 'Tier List Builder (Drag & Drop or use T1 / T2 / T3)',
-      tl_sub: 'Drag destinations from the left column into the 3 Tiers on the right, or use quick buttons. Auto-saved to <code>localStorage</code>.',
+      tl_sub: 'Drag destinations from the left column into the 3 Tiers on the right, or use quick buttons. Auto-saved to <code>localStorage</code>: before closing the page (especially in private browsing or when switching devices), use <strong>Export JSON</strong> to save a backup of your choices and <strong>Import JSON</strong> to reload them.',
       tl_preset: 'Load IN2939 Preset',
       tl_export: 'Export JSON',
       tl_import: 'Import JSON',
