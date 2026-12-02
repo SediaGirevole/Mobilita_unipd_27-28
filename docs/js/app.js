@@ -826,7 +826,7 @@
       const body = document.getElementById('disclaimer-body');
       body.classList.toggle('collapsed');
       document.getElementById('btn-toggle-disclaimer').textContent =
-        body.classList.contains('collapsed') ? 'Mostra avviso e link' : 'Nascondi avviso';
+        body.classList.contains('collapsed') ? 'Mostra guida e link' : 'Nascondi';
     });
 
     // Toggle profile body
