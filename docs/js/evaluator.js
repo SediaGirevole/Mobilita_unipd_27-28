@@ -600,9 +600,41 @@
 
     const { accessibilita, boostedByBonus } = computeAccessibility(dest, stato, langScore.gap_linguistico, langScore.pt_10);
 
+    const isEn = profile && profile.uiLang === 'en';
+    const tr = text => {
+      if (!isEn || !text) return text;
+      return text
+        .replace(/Soddisfatto/g, 'Met')
+        .replace(/\(dopo candidatura\)/g, '(after applying)')
+        .replace(/Certificato previsto dopo la candidatura \(richiesto già in domanda\)/g, 'Certificate planned after applying (required at application time)')
+        .replace(/Certificato > 5 anni \(scaduto al 30\/06\/2027\)/g, 'Certificate > 5 years (expired as of 30/06/2027)')
+        .replace(/Certificato > 2 anni \(la sede partner richiede <= 2 anni\)/g, 'Certificate > 2 years (partner requires <= 2 years)')
+        .replace(/Modalità online\/Home Edition non ammessa/g, 'Online/Home Edition not accepted')
+        .replace(/DET non equiparato automaticamente a CEFR/g, 'DET not automatically mapped to CEFR')
+        .replace(/Equivalente /g, 'Equivalent ')
+        .replace(/Livello ([^ ]+) < ([^ ]+) richiesto/g, 'Level $1 < $2 required')
+        .replace(/Min sezione /g, 'Min section ')
+        .replace(/Richiede /g, 'Requires ')
+        .replace(/ \(hai /g, ' (you have ')
+        .replace(/Assessment report disponibile/g, 'Assessment report available')
+        .replace(/Richiede Assessment report docente/g, 'Requires professor assessment report')
+        .replace(/Idoneo \((\d+\/\d+) pt in domanda\)/g, 'Eligible ($1 pts at application)')
+        .replace(/Certificato opzionale in domanda \(0 pt lingua\)/g, 'Optional at application (0 lang pts)')
+        .replace(/Facoltativo in domanda UNIPD; ESILV richiede B2 EN post-selezione/g, 'Optional at UNIPD application; ESILV requires B2 EN post-selection')
+        .replace(/Tutti i requisiti obbligatori soddisfatti/g, 'All mandatory requirements met')
+        .replace(/Idoneo \(inclusi corsi in lingua locale\)/g, 'Eligible (including local-language courses)')
+        .replace(/Idoneo per corsi in EN \(([^ ]+) richiesto solo per corsi locali\)/g, 'Eligible for EN courses ($1 required for local courses only)')
+        .replace(/Lingua locale ([^ ]+) soddisfatta/g, 'Local language $1 met')
+        .replace(/Ammesso con soli corsi EN \(0 pt ([^)]+)\)/g, 'Admitted for EN courses only (0 pts $1)');
+    };
+
+    if (isEn) {
+      ruleResults.forEach(rr => { rr.check.reason = tr(rr.check.reason); });
+    }
+
     return {
       stato,
-      motivo,
+      motivo: tr(motivo),
       ruleResults,
       ...langScore,
       accessibilita,

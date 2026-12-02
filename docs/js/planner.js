@@ -102,13 +102,17 @@
     // Prevalenza Ateneo -> Scuola:
     // Riempiamo sempre tutte le candidature disponibili per massimizzare la probabilità di partenza,
     // avvisando esplicitamente se Ateneo ha scelte di Tier inferiore rispetto a Ingegneria.
+    const isEn = options.lang === 'en';
+
     const bestIngRank = plan.Erasmus_Ingegneria.length > 0
       ? Math.min(...plan.Erasmus_Ingegneria.map(c => c.tierRank))
       : 99;
 
     let ateneoSkippedWarning = null;
     if (bestIngRank < 99 && plan.Erasmus_Ateneo.some(c => c.tierRank > bestIngRank)) {
-      ateneoSkippedWarning = `Prevalenza Ateneo → Scuola: alcune scelte in Ateneo hanno Tier inferiore rispetto alla 1ª scelta di Ingegneria (${plan.Erasmus_Ingegneria[0].userTier}). Le includiamo per sfruttare tutte le candidature disponibili: in caso di doppia vincita, ricorda di NON accettare Ateneo (altrimenti prevale d'ufficio su Ingegneria).`;
+      ateneoSkippedWarning = isEn
+        ? `University-wide → Engineering Precedence: some University-wide choices have a lower Tier than Engineering's 1st choice (${plan.Erasmus_Ingegneria[0].userTier}). They are kept to use all available slots: if you win both, remember NOT to accept University-wide (otherwise it overrides Engineering).`
+        : `Prevalenza Ateneo → Scuola: alcune scelte in Ateneo hanno Tier inferiore rispetto alla 1ª scelta di Ingegneria (${plan.Erasmus_Ingegneria[0].userTier}). Le includiamo per sfruttare tutte le candidature disponibili: in caso di doppia vincita, ricorda di NON accettare Ateneo (altrimenti prevale d'ufficio su Ingegneria).`;
     }
 
     // Controllo Vincolo Paracadute (almeno 1 scelta con accessibilità Alta)
@@ -124,7 +128,6 @@
     const alerts = [];
 
     if (opts.mode === 'prudente' && !hasAlta) {
-      // Cerca la migliore sede con accessibilità Alta disponibile nei bandi principali
       const altaPool = candidates.filter(c => c.eval.accessibilita === 'Alta');
       if (altaPool.length > 0) {
         let injected = false;
@@ -155,7 +158,9 @@
         if (injected) {
           alerts.push({
             type: 'ok',
-            text: 'Vincolo Paracadute attivo (Modalità Prudente): inserita una sede ad Alta Accessibilità per garantire una rete di sicurezza.'
+            text: isEn
+              ? 'Parachute Constraint active (Prudent Mode): inserted a High-accessibility destination as a safety net.'
+              : 'Vincolo Paracadute attivo (Modalità Prudente): inserita una sede ad Alta Accessibilità per garantire una rete di sicurezza.'
           });
         }
       }
@@ -165,15 +170,21 @@
       if (alerts.length === 0) {
         alerts.push({
           type: 'ok',
-          text: 'Copertura Paracadute soddisfatta: almeno una destinazione selezionata rientra nella fascia di Alta Accessibilità.'
+          text: isEn
+            ? 'Parachute Coverage satisfied: at least one selected destination has High Accessibility.'
+            : 'Copertura Paracadute soddisfatta: almeno una destinazione selezionata rientra nella fascia di Alta Accessibilità.'
         });
       }
     } else {
       alerts.push({
         type: 'warn',
         text: opts.mode === 'prudente'
-          ? 'Nessuna destinazione idonea raggiunge la fascia Alta Accessibilità con il profilo attuale (prova ad attivare "Non valutata come paracadute" o verifica i requisiti linguistici).'
-          : 'Modalità Ambiziosa: nessuna delle sedi selezionate ha Alta Accessibilità. Rischio elevato di rimanere senza assegnazione.'
+          ? (isEn
+            ? 'No eligible destination reaches High Accessibility with your current profile (try enabling "Not rated as safety parachute" or check language requirements).'
+            : 'Nessuna destinazione idonea raggiunge la fascia Alta Accessibilità con il profilo attuale (prova ad attivare "Non valutata come paracadute" o verifica i requisiti linguistici).')
+          : (isEn
+            ? 'Ambitious Mode: none of the selected destinations has High Accessibility. High risk of remaining unassigned.'
+            : 'Modalità Ambiziosa: nessuna delle sedi selezionate ha Alta Accessibilità. Rischio elevato di rimanere senza assegnazione.')
       });
     }
 
@@ -191,17 +202,23 @@
       if (!has1S || !has2S) {
         alerts.push({
           type: 'err',
-          text: 'Doppia Mobilità (Art. 6.1): le scelte proposte non coprono entrambi i semestri (1S e 2S). Ricorda che l\'anticipo 2° -> 1° semestre è vietato.'
+          text: isEn
+            ? 'Double Mobility (Art. 6.1): selected choices do not cover both semesters (1S and 2S). Moving 2nd -> 1st semester is prohibited.'
+            : 'Doppia Mobilità (Art. 6.1): le scelte proposte non coprono entrambi i semestri (1S e 2S). Ricorda che l\'anticipo 2° -> 1° semestre è vietato.'
         });
       } else if (only2SUlisse.length > 0) {
         alerts.push({
           type: 'warn',
-          text: `Doppia Mobilità (Art. 6.1): ${only2SUlisse.map(c => c.dest.nome).join(', ')} è vincolata al solo 2° semestre (anticipo al 1° vietato); abbinala a una meta Erasmus+ nel 1° semestre.`
+          text: isEn
+            ? `Double Mobility (Art. 6.1): ${only2SUlisse.map(c => c.dest.nome).join(', ')} is 2nd-semester only (cannot move to 1S); pair it with a 1S Erasmus+ choice.`
+            : `Doppia Mobilità (Art. 6.1): ${only2SUlisse.map(c => c.dest.nome).join(', ')} è vincolata al solo 2° semestre (anticipo al 1° vietato); abbinala a una meta Erasmus+ nel 1° semestre.`
         });
       } else {
         alerts.push({
           type: 'ok',
-          text: 'Doppia Mobilità (Art. 6.1): incastro semestrale 1° + 2° semestre compatibile.'
+          text: isEn
+            ? 'Double Mobility (Art. 6.1): 1st + 2nd semester combination is compatible.'
+            : 'Doppia Mobilità (Art. 6.1): incastro semestrale 1° + 2° semestre compatibile.'
         });
       }
     }

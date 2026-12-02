@@ -4,17 +4,31 @@
   const STORAGE_KEYS = {
     PROFILE: 'unipd_in2939_profile_v2',
     TIERS: 'unipd_in2939_tiers_v2',
-    OPTS: 'unipd_in2939_opts_v2'
+    OPTS: 'unipd_in2939_opts_v2',
+    LANG: 'unipd_in2939_lang_v1'
   };
 
   const TIER_OPTIONS = ['Tier 1', 'Tier 2', 'Tier 3', 'Non valutata'];
 
-  const BANDO_LABELS = {
-    Ulisse: 'Bando Ulisse',
-    Erasmus_Ingegneria: 'Erasmus+ Ingegneria',
-    Erasmus_Ateneo: 'Erasmus+ Ateneo',
-    Erasmus_KA171: 'Erasmus+ KA171'
+  const BANDO_LABELS_BY_LANG = {
+    it: {
+      Ulisse: 'Bando Ulisse',
+      Erasmus_Ingegneria: 'Erasmus+ Ingegneria',
+      Erasmus_Ateneo: 'Erasmus+ Ateneo',
+      Erasmus_KA171: 'Erasmus+ KA171'
+    },
+    en: {
+      Ulisse: 'Ulisse Call',
+      Erasmus_Ingegneria: 'Erasmus+ Engineering',
+      Erasmus_Ateneo: 'Erasmus+ University-wide',
+      Erasmus_KA171: 'Erasmus+ KA171'
+    }
   };
+
+  function getBandoLabel(key) {
+    const map = BANDO_LABELS_BY_LANG[state.uiLang] || BANDO_LABELS_BY_LANG.it;
+    return map[key] || key;
+  }
 
   const GEO_ORDER = ['Europa', 'Nord America', 'America Latina', 'Asia', 'Oceania', 'Africa'];
 
@@ -206,7 +220,22 @@
     } catch (_) {}
   }
 
+  function loadUiLang() {
+    try {
+      const l = localStorage.getItem(STORAGE_KEYS.LANG);
+      if (l === 'en' || l === 'it') return l;
+    } catch (_) {}
+    return 'it';
+  }
+
+  function saveUiLang() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.LANG, state.uiLang);
+    } catch (_) {}
+  }
+
   const state = {
+    uiLang: loadUiLang(),
     dests: [],
     reqs: [],
     bandiRegole: null,
@@ -220,6 +249,52 @@
     draggedId: null
   };
 
+  function t() {
+    return window.UnipdI18n.getLangPack(state.uiLang);
+  }
+
+  function applyStaticI18n() {
+    const L = t();
+    document.documentElement.lang = state.uiLang;
+    document.title = L.page_title;
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.dataset.i18n;
+      if (L[k] != null) el.textContent = L[k];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => {
+      const k = el.dataset.i18nHtml;
+      if (L[k] != null) el.innerHTML = L[k];
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+      const k = el.dataset.i18nPh;
+      if (L[k] != null) el.placeholder = L[k];
+    });
+    document.querySelectorAll('[data-i18n-acc]').forEach(el => {
+      const k = el.dataset.i18nAcc;
+      if (L.access_labels[k]) el.textContent = L.access_labels[k];
+    });
+    document.querySelectorAll('[data-i18n-tier]').forEach(el => {
+      const k = el.dataset.i18nTier;
+      if (L.tier_labels[k]) el.textContent = L.tier_labels[k];
+    });
+
+    const discBody = document.getElementById('disclaimer-body');
+    document.getElementById('btn-toggle-disclaimer').textContent =
+      discBody.classList.contains('collapsed') ? L.disc_show : L.disc_hide;
+
+    const profBody = document.getElementById('profile-body');
+    document.getElementById('btn-toggle-profile').textContent =
+      profBody.classList.contains('collapsed') ? L.prof_show : L.prof_hide;
+
+    const leg = document.getElementById('explorer-legend');
+    document.getElementById('btn-toggle-legend').textContent =
+      leg.classList.contains('hidden') ? L.btn_show_legend : L.btn_hide_legend;
+
+    document.getElementById('btn-lang-it').classList.toggle('active', state.uiLang === 'it');
+    document.getElementById('btn-lang-en').classList.toggle('active', state.uiLang === 'en');
+  }
+
   function escapeHtml(str) {
     if (str == null) return '';
     return String(str)
@@ -231,6 +306,7 @@
 
   function recomputeEvaluations() {
     state.evalMap.clear();
+    state.profile.uiLang = state.uiLang;
     state.dests.forEach(d => {
       const bEntry = state.bolliniMap.get(d.portale_idx) || null;
       const ev = window.UnipdEvaluator.evaluateDestination(d, state.reqs, state.profile, state.bandiRegole, bEntry);
@@ -239,6 +315,7 @@
   }
 
   function renderProfileSummaryPills() {
+    const L = t();
     const currEl = document.getElementById('user-curriculum');
     if (currEl) currEl.value = state.profile.curriculum || 'ALL';
     const actEl = document.getElementById('user-activity');
@@ -253,7 +330,7 @@
     }
 
     if (certs.length === 0) {
-      pills.push('<span class="summary-pill">Nessuna certificazione inserita</span>');
+      pills.push(`<span class="summary-pill">${escapeHtml(L.no_certs_pill)}</span>`);
     } else {
       certs.forEach(c => {
         let desc = '';
@@ -267,7 +344,9 @@
         } else {
           desc = `${c.lang} ${c.type} ${c.overall || ''}`;
         }
-        const timingTag = c.timing === 'before_departure' ? ' · dopo candidatura' : '';
+        const timingTag = c.timing === 'before_departure'
+          ? (state.uiLang === 'en' ? ' · after applying' : ' · dopo candidatura')
+          : '';
         pills.push(`<span class="summary-pill highlight">${escapeHtml(desc + timingTag)}</span>`);
       });
     }
@@ -276,14 +355,19 @@
   }
 
   function renderCertificationsList() {
+    const L = t();
     const container = document.getElementById('cert-list');
     const certs = state.profile.certifications || [];
 
     if (certs.length === 0) {
-      container.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:10px 0;">Nessuna certificazione inserita. Clicca su "+ Aggiungi certificazione" per iniziare.</div>';
+      container.innerHTML = `<div style="font-size:13px;color:var(--muted);padding:10px 0;">${escapeHtml(L.no_certs)}</div>`;
       renderProfileSummaryPills();
       return;
     }
+
+    const langNames = state.uiLang === 'en'
+      ? { EN: 'English (EN)', FR: 'French (FR)', DE: 'German (DE)', ES: 'Spanish (ES)', PT: 'Portuguese (PT)', NL: 'Dutch (NL)', JP: 'Japanese (JP)', KR: 'Korean (KR)', ZH: 'Chinese (ZH)' }
+      : { EN: 'Inglese (EN)', FR: 'Francese (FR)', DE: 'Tedesco (DE)', ES: 'Spagnolo (ES)', PT: 'Portoghese (PT)', NL: 'Olandese (NL)', JP: 'Giapponese (JP)', KR: 'Coreano (KR)', ZH: 'Cinese (ZH)' };
 
     container.innerHTML = certs.map((c, idx) => {
       const typeOptions = LANG_TYPES[c.lang] || LANG_TYPES.EN;
@@ -292,7 +376,7 @@
       if (c.type === 'CLA_TAL' || c.type === 'CEFR_UNIPD') {
         scoresHtml = `
           <div class="field" style="max-width:160px;">
-            <label>Livello CEFR</label>
+            <label>${escapeHtml(L.cert_cefr)}</label>
             <select data-cert-field="cefr" data-cert-idx="${idx}">
               ${['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map(l => `<option value="${l}" ${c.cefr === l ? 'selected' : ''}>${l}</option>`).join('')}
             </select>
@@ -301,7 +385,7 @@
       } else if (c.type === 'JLPT') {
         scoresHtml = `
           <div class="field" style="max-width:160px;">
-            <label>Livello JLPT</label>
+            <label>${escapeHtml(L.cert_jlpt)}</label>
             <select data-cert-field="cefr" data-cert-idx="${idx}">
               ${['N2', 'N1'].map(l => `<option value="${l}" ${c.cefr === l ? 'selected' : ''}>JLPT ${l}</option>`).join('')}
             </select>
@@ -310,21 +394,21 @@
       } else if (c.type === 'IELTS_ACADEMIC' || c.type === 'TOEFL_IBT' || c.type === 'TOEFL_2026') {
         const step = c.type === 'TOEFL_IBT' ? '1' : '0.5';
         scoresHtml = `
-          <div class="field"><label>Overall</label><input type="number" step="${step}" value="${c.overall ?? ''}" data-cert-field="overall" data-cert-idx="${idx}"></div>
-          <div class="field"><label>Reading</label><input type="number" step="${step}" value="${c.reading ?? ''}" data-cert-field="reading" data-cert-idx="${idx}"></div>
-          <div class="field"><label>Listening</label><input type="number" step="${step}" value="${c.listening ?? ''}" data-cert-field="listening" data-cert-idx="${idx}"></div>
-          <div class="field"><label>Writing</label><input type="number" step="${step}" value="${c.writing ?? ''}" data-cert-field="writing" data-cert-idx="${idx}"></div>
-          <div class="field"><label>Speaking</label><input type="number" step="${step}" value="${c.speaking ?? ''}" data-cert-field="speaking" data-cert-idx="${idx}"></div>
+          <div class="field"><label>Overall</label><input type="number" min="0" step="${step}" value="${c.overall ?? ''}" data-cert-field="overall" data-cert-idx="${idx}"></div>
+          <div class="field"><label>Reading</label><input type="number" min="0" step="${step}" value="${c.reading ?? ''}" data-cert-field="reading" data-cert-idx="${idx}"></div>
+          <div class="field"><label>Listening</label><input type="number" min="0" step="${step}" value="${c.listening ?? ''}" data-cert-field="listening" data-cert-idx="${idx}"></div>
+          <div class="field"><label>Writing</label><input type="number" min="0" step="${step}" value="${c.writing ?? ''}" data-cert-field="writing" data-cert-idx="${idx}"></div>
+          <div class="field"><label>Speaking</label><input type="number" min="0" step="${step}" value="${c.speaking ?? ''}" data-cert-field="speaking" data-cert-idx="${idx}"></div>
         `;
       } else if (c.type === 'DET' || c.type === 'CAMBRIDGE' || c.type === 'PTE_ACADEMIC') {
         scoresHtml = `
-          <div class="field"><label>Overall</label><input type="number" step="1" value="${c.overall ?? ''}" data-cert-field="overall" data-cert-idx="${idx}"></div>
-          <div class="field"><label>Min sezione</label><input type="number" step="1" value="${c.minSection ?? ''}" data-cert-field="minSection" data-cert-idx="${idx}"></div>
+          <div class="field"><label>Overall</label><input type="number" min="0" step="1" value="${c.overall ?? ''}" data-cert-field="overall" data-cert-idx="${idx}"></div>
+          <div class="field"><label>${escapeHtml(L.cert_minsec)}</label><input type="number" min="0" step="1" value="${c.minSection ?? ''}" data-cert-field="minSection" data-cert-idx="${idx}"></div>
         `;
       } else if (c.type === 'TOPIK' || c.type === 'KLAT' || c.type === 'HSK') {
         scoresHtml = `
           <div class="field" style="max-width:160px;">
-            <label>Livello (numero)</label>
+            <label>${escapeHtml(L.cert_level_num)}</label>
             <input type="number" step="1" min="1" max="6" value="${c.overall ?? 4}" data-cert-field="overall" data-cert-idx="${idx}">
           </div>
         `;
@@ -334,36 +418,28 @@
         <div class="cert-row">
           <div class="cert-row-top">
             <div class="field">
-              <label>Lingua</label>
+              <label>${escapeHtml(L.cert_lang)}</label>
               <select data-cert-field="lang" data-cert-idx="${idx}">
-                <option value="EN" ${c.lang === 'EN' ? 'selected' : ''}>Inglese (EN)</option>
-                <option value="FR" ${c.lang === 'FR' ? 'selected' : ''}>Francese (FR)</option>
-                <option value="DE" ${c.lang === 'DE' ? 'selected' : ''}>Tedesco (DE)</option>
-                <option value="ES" ${c.lang === 'ES' ? 'selected' : ''}>Spagnolo (ES)</option>
-                <option value="PT" ${c.lang === 'PT' ? 'selected' : ''}>Portoghese (PT)</option>
-                <option value="NL" ${c.lang === 'NL' ? 'selected' : ''}>Olandese (NL)</option>
-                <option value="JP" ${c.lang === 'JP' ? 'selected' : ''}>Giapponese (JP)</option>
-                <option value="KR" ${c.lang === 'KR' ? 'selected' : ''}>Coreano (KR)</option>
-                <option value="ZH" ${c.lang === 'ZH' ? 'selected' : ''}>Cinese (ZH)</option>
+                ${Object.entries(langNames).map(([code, name]) => `<option value="${code}" ${c.lang === code ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('')}
               </select>
             </div>
 
             <div class="field">
-              <label>Certificato</label>
+              <label>${escapeHtml(L.cert_type)}</label>
               <select data-cert-field="type" data-cert-idx="${idx}">
                 ${typeOptions.map(o => `<option value="${o.value}" ${c.type === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
               </select>
             </div>
 
             <div class="field">
-              <label>Tempistica</label>
+              <label>${escapeHtml(L.cert_timing)}</label>
               <select data-cert-field="timing" data-cert-idx="${idx}">
-                <option value="by_deadline" ${c.timing !== 'before_departure' ? 'selected' : ''}>Possiedo già la certificazione o la conseguirò prima di candidarmi</option>
-                <option value="before_departure" ${c.timing === 'before_departure' ? 'selected' : ''}>La conseguirò dopo essermi candidato</option>
+                <option value="by_deadline" ${c.timing !== 'before_departure' ? 'selected' : ''}>${escapeHtml(L.timing_by_deadline)}</option>
+                <option value="before_departure" ${c.timing === 'before_departure' ? 'selected' : ''}>${escapeHtml(L.timing_before_dep)}</option>
               </select>
             </div>
 
-            <button type="button" class="btn btn-danger btn-sm" data-remove-cert="${idx}" title="Rimuovi certificazione">&times; Rimuovi</button>
+            <button type="button" class="btn btn-danger btn-sm" data-remove-cert="${idx}">${escapeHtml(L.cert_remove)}</button>
           </div>
 
           <div class="cert-row-scores">
@@ -372,16 +448,16 @@
 
           <div class="cert-row-flags">
             <div class="field" style="min-width:240px;max-width:340px;">
-              <label>Validità certificato</label>
+              <label>${escapeHtml(L.cert_validity)}</label>
               <select data-cert-field="validity" data-cert-idx="${idx}">
-                <option value="under_2y" ${(c.validity || 'under_2y') === 'under_2y' ? 'selected' : ''}>Meno di 2 anni (valido ovunque)</option>
-                <option value="2_to_5y" ${c.validity === '2_to_5y' ? 'selected' : ''}>Tra 2 e 5 anni (valido Ateneo/Ing. al 30/06/2027, no partner 2 anni)</option>
-                <option value="over_5y" ${c.validity === 'over_5y' ? 'selected' : ''}>Oltre 5 anni (scaduto al 30/06/2027)</option>
+                <option value="under_2y" ${(c.validity || 'under_2y') === 'under_2y' ? 'selected' : ''}>${escapeHtml(L.val_under_2y)}</option>
+                <option value="2_to_5y" ${c.validity === '2_to_5y' ? 'selected' : ''}>${escapeHtml(L.val_2_to_5y)}</option>
+                <option value="over_5y" ${c.validity === 'over_5y' ? 'selected' : ''}>${escapeHtml(L.val_over_5y)}</option>
               </select>
             </div>
             <label class="checkbox-label" style="margin-top:16px;">
               <input type="checkbox" data-cert-field="isOnlineTest" data-cert-idx="${idx}" ${c.isOnlineTest ? 'checked' : ''}>
-              Modalità Online / Home Edition
+              ${escapeHtml(L.cert_online)}
             </label>
           </div>
         </div>
@@ -392,11 +468,12 @@
   }
 
   function renderBadges() {
+    const L = t();
     let siCount = 0;
     state.evalMap.forEach(ev => {
       if (ev.stato === 'SI') siCount++;
     });
-    document.getElementById('badge-si-count').textContent = `${siCount} SI`;
+    document.getElementById('badge-si-count').textContent = `${siCount} ${L.badge_si_suffix}`;
 
     const ratedCount = state.dests.filter(d => {
       const t = state.tiers[d.portale_idx] || 'Non valutata';
@@ -406,20 +483,23 @@
   }
 
   function statoBadgeHtml(stato) {
-    if (stato === 'SI') return '<span class="badge badge-si">SI</span>';
+    if (stato === 'SI') return `<span class="badge badge-si">${state.uiLang === 'en' ? 'YES' : 'SI'}</span>`;
     if (stato === 'COND') return '<span class="badge badge-cond">COND</span>';
     return '<span class="badge badge-no">NO</span>';
   }
 
   function accessBadgeHtml(acc, boosted) {
+    const L = t();
+    const label = L.access_labels[acc] || acc;
     const tag = boosted ? ' (+Bonus)' : '';
-    if (acc === 'Alta') return `<span class="badge badge-alta">Alta${tag}</span>`;
-    if (acc === 'Media') return `<span class="badge badge-media">Media${tag}</span>`;
-    if (acc === 'Contesa') return `<span class="badge badge-contesa">Contesa</span>`;
-    return '<span class="badge badge-bando">Non idonea</span>';
+    if (acc === 'Alta') return `<span class="badge badge-alta">${escapeHtml(label)}${tag}</span>`;
+    if (acc === 'Media') return `<span class="badge badge-media">${escapeHtml(label)}${tag}</span>`;
+    if (acc === 'Contesa') return `<span class="badge badge-contesa">${escapeHtml(label)}</span>`;
+    return `<span class="badge badge-bando">${escapeHtml(label)}</span>`;
   }
 
   function renderExplorer() {
+    const L = t();
     let si = 0, cond = 0, no = 0, alta = 0;
     state.evalMap.forEach(ev => {
       if (ev.stato === 'SI') si++;
@@ -430,24 +510,24 @@
 
     document.getElementById('explorer-kpis').innerHTML = `
       <div class="kpi-card">
-        <div class="kpi-label">Idonee certe (SI)</div>
+        <div class="kpi-label">${escapeHtml(L.kpi_si)}</div>
         <div class="kpi-value" style="color:var(--si-text);">${si}</div>
-        <div class="kpi-sub">su ${state.dests.length} destinazioni IN2939</div>
+        <div class="kpi-sub">${escapeHtml(L.kpi_si_sub(state.dests.length))}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Condizionate (COND)</div>
+        <div class="kpi-label">${escapeHtml(L.kpi_cond)}</div>
         <div class="kpi-value" style="color:var(--cond-text);">${cond}</div>
-        <div class="kpi-sub">es. soli corsi in inglese</div>
+        <div class="kpi-sub">${escapeHtml(L.kpi_cond_sub)}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Non idonee (NO)</div>
+        <div class="kpi-label">${escapeHtml(L.kpi_no)}</div>
         <div class="kpi-value" style="color:var(--no-text);">${no}</div>
-        <div class="kpi-sub">requisiti o ciclo LM mancanti</div>
+        <div class="kpi-sub">${escapeHtml(L.kpi_no_sub)}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Alta Accessibilità</div>
+        <div class="kpi-label">${escapeHtml(L.kpi_alta)}</div>
         <div class="kpi-value" style="color:var(--alta-text);">${alta}</div>
-        <div class="kpi-sub">gap linguistico 0 &amp; pressione bassa</div>
+        <div class="kpi-sub">${escapeHtml(L.kpi_alta_sub)}</div>
       </div>
     `;
 
@@ -496,7 +576,7 @@
         let cmp = 0;
 
         switch (state.sort.key) {
-          case 'nome': cmp = a.nome.localeCompare(b.nome, 'it'); break;
+          case 'nome': cmp = a.nome.localeCompare(b.nome, state.uiLang); break;
           case 'bando': cmp = a.programma_db.localeCompare(b.programma_db); break;
           case 'stato': cmp = statoOrder[evA.stato] - statoOrder[evB.stato]; break;
           case 'gap': cmp = evA.gap_linguistico - evB.gap_linguistico; break;
@@ -506,23 +586,24 @@
           case 'tier':
           default:
             cmp = tA - tB;
-            if (cmp === 0) cmp = a.nome.localeCompare(b.nome, 'it');
+            if (cmp === 0) cmp = a.nome.localeCompare(b.nome, state.uiLang);
             break;
         }
         return state.sort.dir === 'asc' ? cmp : -cmp;
       });
     }
 
-    document.getElementById('explorer-count').textContent = `Mostrate ${filtered.length} di ${state.dests.length} sedi`;
+    document.getElementById('explorer-count').textContent = L.exp_count(filtered.length, state.dests.length);
 
     const bollinoBadgeHtml = bEntry => {
       if (!bEntry || !bEntry.bollino_portale || bEntry.bollino_portale === 'N/A_NO_ULISSE') return '';
       const bp = bEntry.bollino_portale;
       const desc = escapeHtml(bEntry.bollino_descrizione_portale || '');
-      if (bp === 'VERDE') return `<div><span class="bollino-pill bollino-verde" title="${desc}"><span class="bollino-dot"></span>Bollino Verde</span></div>`;
-      if (bp === 'ARANCIO') return `<div><span class="bollino-pill bollino-arancio" title="${desc}"><span class="bollino-dot"></span>Bollino Arancio</span></div>`;
-      if (bp === 'ROSSO') return `<div><span class="bollino-pill bollino-rosso" title="${desc}"><span class="bollino-dot"></span>Bollino Rosso</span></div>`;
-      if (bp === 'NUOVA_ATTIVAZIONE') return `<div><span class="bollino-pill bollino-nuova" title="${desc}"><span class="bollino-dot"></span>Nuova attivazione</span></div>`;
+      const lbl = escapeHtml(L.bollini_labels[bp] || bp);
+      if (bp === 'VERDE') return `<div><span class="bollino-pill bollino-verde" title="${desc}"><span class="bollino-dot"></span>${lbl}</span></div>`;
+      if (bp === 'ARANCIO') return `<div><span class="bollino-pill bollino-arancio" title="${desc}"><span class="bollino-dot"></span>${lbl}</span></div>`;
+      if (bp === 'ROSSO') return `<div><span class="bollino-pill bollino-rosso" title="${desc}"><span class="bollino-dot"></span>${lbl}</span></div>`;
+      if (bp === 'NUOVA_ATTIVAZIONE') return `<div><span class="bollino-pill bollino-nuova" title="${desc}"><span class="bollino-dot"></span>${lbl}</span></div>`;
       return '';
     };
 
@@ -530,10 +611,10 @@
       const ev = state.evalMap.get(d.portale_idx);
       const bEntry = state.bolliniMap.get(d.portale_idx);
       const userTier = state.tiers[d.portale_idx] || 'Non valutata';
-      const r26 = d.r_domanda_1a != null ? `${d.r_domanda_1a}x` : 'Nuovo';
+      const r26 = d.r_domanda_1a != null ? `${d.r_domanda_1a}x` : L.new_lbl;
       const r27 = d.r_2728_proiettato != null ? `${d.r_2728_proiettato}x` : 'N/D';
-      const subInfo = d.subentrati_vinc > 0 ? ` · ${d.subentrati_vinc} sub.` : '';
-      const p2aInfo = d.posti_2a > 0 ? ` · ${d.posti_2a} in 2ª` : '';
+      const subInfo = d.subentrati_vinc > 0 ? ` · ${d.subentrati_vinc} ${state.uiLang === 'en' ? 'repl.' : 'sub.'}` : '';
+      const p2aInfo = d.posti_2a > 0 ? ` · ${d.posti_2a} ${state.uiLang === 'en' ? 'in 2nd' : 'in 2ª'}` : '';
       const bonusHtml = ev.bonus_lang_label
         ? `<div class="dest-meta" style="${ev.pt_10 > 0 ? 'color:var(--si-text);font-weight:700;' : ''}">+${ev.pt_10}/10 pt bonus (${escapeHtml(ev.bonus_lang_label)})</div>`
         : '';
@@ -544,7 +625,7 @@
             <div class="dest-name" data-detail="${d.portale_idx}">${escapeHtml(d.nome)}</div>
             <div class="dest-meta">${escapeHtml(d.paese)} · <span class="mono">${escapeHtml(d.codice_sede)}</span> · Sem: ${escapeHtml(d.semestri_compatibili || 'N/D')}</div>
           </td>
-          <td><span class="badge badge-bando">${escapeHtml(BANDO_LABELS[d.programma_db] || d.programma_db)}</span></td>
+          <td><span class="badge badge-bando">${escapeHtml(getBandoLabel(d.programma_db))}</span></td>
           <td>
             ${statoBadgeHtml(ev.stato)}
             <div class="reason-text">${escapeHtml(ev.motivo)}</div>
@@ -555,18 +636,18 @@
             ${bonusHtml}
           </td>
           <td class="mono">
-            <strong>${d.posti_lm_2728 ?? '-'}</strong> posti
-            <div class="dest-meta">${d.mesi_per_posto_2728 ?? '-'} mesi</div>
+            <strong>${d.posti_lm_2728 ?? '-'}</strong> ${escapeHtml(L.seats_word)}
+            <div class="dest-meta">${d.mesi_per_posto_2728 ?? '-'} ${escapeHtml(L.months_word)}</div>
           </td>
-          <td class="mono" title="Idonei per posto nel 2026/27 (R26) vs proiezione sui posti 2027/28 (R27)">
+          <td class="mono" title="2026/27 (R26) vs 2027/28 (R27)">
             <span style="font-size:11px;color:var(--muted);">26/27:</span> ${r26} &rarr; <span style="font-size:11px;color:var(--muted);">27/28:</span> <strong>${r27}</strong>
-            <div class="dest-meta">${escapeHtml(subInfo + p2aInfo) || 'Nessun subentro'}</div>
+            <div class="dest-meta">${escapeHtml(subInfo + p2aInfo) || escapeHtml(L.no_subentri)}</div>
             ${bollinoBadgeHtml(bEntry)}
           </td>
           <td>${accessBadgeHtml(ev.accessibilita, ev.boostedByBonus)}</td>
           <td>
-            <select class="tier-select" data-tier-id="${d.portale_idx}" aria-label="Tier per ${escapeHtml(d.nome)}">
-              ${TIER_OPTIONS.map(t => `<option value="${t}" ${t === userTier ? 'selected' : ''}>${t}</option>`).join('')}
+            <select class="tier-select" data-tier-id="${d.portale_idx}" aria-label="Tier ${escapeHtml(d.nome)}">
+              ${TIER_OPTIONS.map(tVal => `<option value="${tVal}" ${tVal === userTier ? 'selected' : ''}>${escapeHtml(L.tier_labels[tVal] || tVal)}</option>`).join('')}
             </select>
           </td>
         </tr>
@@ -586,8 +667,9 @@
       let html = '';
       for (const [area, items] of grouped.entries()) {
         if (items.length === 0) continue;
-        items.sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
-        html += `<tr class="geo-table-row"><td colspan="8">${escapeHtml(area)} <span class="mono" style="margin-left:6px;color:var(--muted);">(${items.length})</span></td></tr>`;
+        items.sort((a, b) => a.nome.localeCompare(b.nome, state.uiLang));
+        const areaLabel = L.geo_labels[area] || area;
+        html += `<tr class="geo-table-row"><td colspan="8">${escapeHtml(areaLabel)} <span class="mono" style="margin-left:6px;color:var(--muted);">(${items.length})</span></td></tr>`;
         html += items.map(renderExplorerRow).join('');
       }
       tbody.innerHTML = html;
@@ -599,19 +681,20 @@
   }
 
   function renderWhatIf() {
+    const L = t();
     const results = window.UnipdEvaluator.runWhatIfAnalysis(state.dests, state.reqs, state.profile, state.bandiRegole, state.bolliniMap);
     document.getElementById('whatif-grid').innerHTML = results.map(r => {
       const unlockedText = r.unlocked.length > 0
-        ? `+${r.unlocked.length} sbloccate: ${r.unlocked.slice(0, 5).map(escapeHtml).join(', ')}${r.unlocked.length > 5 ? ` (+${r.unlocked.length - 5} altre)` : ''}`
-        : 'Nessuna nuova sede sbloccata rispetto al profilo attuale.';
+        ? L.whatif_unlocked(r.unlocked.length, r.unlocked.slice(0, 5).map(escapeHtml).join(', '), Math.max(0, r.unlocked.length - 5))
+        : L.whatif_none;
       const gapText = r.improvedGap.length > 0
-        ? `<div style="font-size:11px;color:var(--alta-text);margin-top:4px;">Riduce gap su ${r.improvedGap.length} sedi già idonee</div>`
+        ? `<div style="font-size:11px;color:var(--alta-text);margin-top:4px;">${escapeHtml(L.whatif_gap(r.improvedGap.length))}</div>`
         : '';
 
       return `
         <div class="whatif-card">
           <div class="whatif-title">${escapeHtml(r.label)}</div>
-          <div class="whatif-stats">Totale idonee (SI): <strong class="mono">${r.totalSi}</strong> / ${state.dests.length}</div>
+          <div class="whatif-stats">${escapeHtml(L.whatif_total)} <strong class="mono">${r.totalSi}</strong> / ${state.dests.length}</div>
           <div class="whatif-unlocked">${unlockedText}</div>
           ${gapText}
         </div>
@@ -620,6 +703,7 @@
   }
 
   function renderTierCard(d, currentTier) {
+    const L = t();
     const ev = state.evalMap.get(d.portale_idx);
     const r27 = d.r_2728_proiettato != null ? `${d.r_2728_proiettato}x` : 'N/D';
     return `
@@ -627,20 +711,20 @@
         <div class="tier-item-top">
           <div>
             <div class="dest-name" data-detail="${d.portale_idx}" style="font-size:13px;">${escapeHtml(d.nome)}</div>
-            <div class="dest-meta">${escapeHtml(d.paese)} · ${escapeHtml(BANDO_LABELS[d.programma_db] || d.programma_db)} · R27: <span class="mono">${r27}</span></div>
+            <div class="dest-meta">${escapeHtml(d.paese)} · ${escapeHtml(getBandoLabel(d.programma_db))} · R27: <span class="mono">${r27}</span></div>
           </div>
           <div style="display:flex;gap:4px;align-items:center;">
             ${statoBadgeHtml(ev.stato)}
-            ${accessBadgeHtml(ev.accessibilita)}
+            ${accessBadgeHtml(ev.accessibilita, ev.boostedByBonus)}
           </div>
         </div>
         <div class="tier-item-bottom">
-          <div class="dest-meta mono" style="margin:0;">Posti: ${d.posti_lm_2728 ?? '-'} · Gap: ${ev.gap_linguistico} pt</div>
+          <div class="dest-meta mono" style="margin:0;">${escapeHtml(L.seats_word)}: ${d.posti_lm_2728 ?? '-'} · Gap: ${ev.gap_linguistico} pt</div>
           <div class="tier-quick-actions">
-            <button type="button" class="tier-quick-btn ${currentTier === 'Tier 1' ? 'active-tier' : ''}" data-set-tier="Tier 1" data-id="${d.portale_idx}" title="Sposta in Tier 1">T1</button>
-            <button type="button" class="tier-quick-btn ${currentTier === 'Tier 2' ? 'active-tier' : ''}" data-set-tier="Tier 2" data-id="${d.portale_idx}" title="Sposta in Tier 2">T2</button>
-            <button type="button" class="tier-quick-btn ${currentTier === 'Tier 3' ? 'active-tier' : ''}" data-set-tier="Tier 3" data-id="${d.portale_idx}" title="Sposta in Tier 3">T3</button>
-            ${currentTier !== 'Non valutata' ? `<button type="button" class="tier-quick-btn" data-set-tier="Non valutata" data-id="${d.portale_idx}" title="Riporta in Non valutata">&times;</button>` : ''}
+            <button type="button" class="tier-quick-btn ${currentTier === 'Tier 1' ? 'active-tier' : ''}" data-set-tier="Tier 1" data-id="${d.portale_idx}" title="Tier 1">T1</button>
+            <button type="button" class="tier-quick-btn ${currentTier === 'Tier 2' ? 'active-tier' : ''}" data-set-tier="Tier 2" data-id="${d.portale_idx}" title="Tier 2">T2</button>
+            <button type="button" class="tier-quick-btn ${currentTier === 'Tier 3' ? 'active-tier' : ''}" data-set-tier="Tier 3" data-id="${d.portale_idx}" title="Tier 3">T3</button>
+            ${currentTier !== 'Non valutata' ? `<button type="button" class="tier-quick-btn" data-set-tier="Non valutata" data-id="${d.portale_idx}" title="${escapeHtml(L.tier_labels['Non valutata'])}">&times;</button>` : ''}
           </div>
         </div>
       </div>
@@ -648,6 +732,7 @@
   }
 
   function renderTierList() {
+    const L = t();
     document.getElementById('opt-allow-unrated').checked = state.opts.allowUnratedAsParachute;
 
     const q = (document.getElementById('tier-search').value || '').trim().toLowerCase();
@@ -669,7 +754,7 @@
     document.getElementById('count-t2').textContent = t2.length;
     document.getElementById('count-t3').textContent = t3.length;
 
-    const emptyMsg = msg => `<div style="font-size:12px;color:var(--muted);padding:12px;text-align:center;">${msg}</div>`;
+    const emptyMsg = msg => `<div style="font-size:12px;color:var(--muted);padding:12px;text-align:center;">${escapeHtml(msg)}</div>`;
 
     let unratedHtml = '';
     if (unratedFiltered.length > 0) {
@@ -683,77 +768,88 @@
 
       for (const [area, items] of grouped.entries()) {
         if (items.length === 0) continue;
-        items.sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
+        items.sort((a, b) => a.nome.localeCompare(b.nome, state.uiLang));
+        const areaLabel = L.geo_labels[area] || area;
         unratedHtml += `
           <div class="geo-group-header">
-            <span>${escapeHtml(area)}</span>
+            <span>${escapeHtml(areaLabel)}</span>
             <span class="mono">${items.length}</span>
           </div>
           ${items.map(d => renderTierCard(d, 'Non valutata')).join('')}
         `;
       }
     } else {
-      unratedHtml = emptyMsg('Nessuna sede non valutata corrispondente al filtro.');
+      unratedHtml = emptyMsg(L.tl_empty_unrated);
     }
 
     document.getElementById('list-unrated').innerHTML = unratedHtml;
 
     document.getElementById('list-t1').innerHTML = t1.length > 0
       ? t1.map(d => renderTierCard(d, 'Tier 1')).join('')
-      : emptyMsg('Trascina qui le sedi di Tier 1 o clicca T1.');
+      : emptyMsg(L.tl_empty_t1);
 
     document.getElementById('list-t2').innerHTML = t2.length > 0
       ? t2.map(d => renderTierCard(d, 'Tier 2')).join('')
-      : emptyMsg('Trascina qui le sedi di Tier 2 o clicca T2.');
+      : emptyMsg(L.tl_empty_t2);
 
     document.getElementById('list-t3').innerHTML = t3.length > 0
       ? t3.map(d => renderTierCard(d, 'Tier 3')).join('')
-      : emptyMsg('Trascina qui le sedi di Tier 3 o clicca T3.');
+      : emptyMsg(L.tl_empty_t3);
   }
 
   function renderPlanner() {
+    const L = t();
     document.getElementById('planner-mode').value = state.opts.mode;
     document.getElementById('planner-include-cond').checked = state.opts.includeCond;
     document.getElementById('planner-double-mobility').checked = state.opts.doubleMobility;
 
-    const result = window.UnipdPlanner.planDistribution(state.dests, state.evalMap, state.tiers, state.opts);
+    const result = window.UnipdPlanner.planDistribution(state.dests, state.evalMap, state.tiers, { ...state.opts, lang: state.uiLang });
 
     document.getElementById('planner-alerts').innerHTML = result.alerts.map(a => {
       const cls = a.type === 'ok' ? 'alert-ok' : (a.type === 'err' ? 'alert-err' : 'alert-warn');
       return `<div class="alert ${cls}">${escapeHtml(a.text)}</div>`;
     }).join('');
 
-    const bandiOrder = [
-      { key: 'Ulisse', title: 'Bando Ulisse (Extra-UE)', max: 2 },
-      { key: 'Erasmus_Ingegneria', title: 'Erasmus+ Scuola di Ingegneria', max: 2 },
-      { key: 'Erasmus_Ateneo', title: 'Erasmus+ Destinazioni di Ateneo', max: 2 },
-      { key: 'Erasmus_KA171', title: 'Erasmus+ oltre l\'Europa (KA171)', max: 1 }
-    ];
+    const bandiOrder = state.uiLang === 'en'
+      ? [
+          { key: 'Ulisse', title: 'Ulisse Call (Extra-EU)', max: 2, certNote: 'Mandatory at application per partner sheet' },
+          { key: 'Erasmus_Ingegneria', title: 'Erasmus+ School of Engineering', max: 2, certNote: 'Optional at application (recommended for points)' },
+          { key: 'Erasmus_Ateneo', title: 'Erasmus+ University-wide (KA131)', max: 2, certNote: 'Mandatory at application' },
+          { key: 'Erasmus_KA171', title: 'Erasmus+ Beyond Europe (KA171)', max: 1, certNote: 'Optional or mandatory depending on partner' }
+        ]
+      : [
+          { key: 'Ulisse', title: 'Bando Ulisse (Extra-UE)', max: 2 },
+          { key: 'Erasmus_Ingegneria', title: 'Erasmus+ Scuola di Ingegneria', max: 2 },
+          { key: 'Erasmus_Ateneo', title: 'Erasmus+ Destinazioni di Ateneo', max: 2 },
+          { key: 'Erasmus_KA171', title: 'Erasmus+ oltre l\'Europa (KA171)', max: 1 }
+        ];
 
     document.getElementById('planner-bandi-grid').innerHTML = bandiOrder.map(b => {
       const picks = result.plan[b.key] || [];
       const bRule = state.bandiRegole?.bandi?.[b.key];
-      const certNote = bRule?.certificato_in_domanda || '';
+      const certNote = b.certNote || bRule?.certificato_in_domanda || '';
+      const maxWord = state.uiLang === 'en' ? (b.max === 1 ? 'choice' : 'choices') : (b.max === 1 ? 'scelta' : 'scelte');
 
       return `
         <div class="bando-card">
           <div class="bando-card-header">
             <div>
               <h3 class="bando-card-title">${escapeHtml(b.title)}</h3>
-              <div class="bando-card-sub">Max ${b.max} ${b.max === 1 ? 'scelta' : 'scelte'} · ${escapeHtml(certNote)}</div>
+              <div class="bando-card-sub">Max ${b.max} ${maxWord} · ${escapeHtml(certNote)}</div>
             </div>
             <span class="badge badge-bando mono">${picks.length}/${b.max}</span>
           </div>
 
-          ${picks.length === 0 ? '<div style="font-size:13px;color:var(--muted);padding:8px 0;">Nessuna sede idonea/compatibile selezionata per questo bando.</div>' : picks.map((p, idx) => {
+          ${picks.length === 0 ? `<div style="font-size:13px;color:var(--muted);padding:8px 0;">${escapeHtml(L.pl_none)}</div>` : picks.map((p, idx) => {
             const r27 = p.dest.r_2728_proiettato != null ? `${p.dest.r_2728_proiettato}x` : 'N/D';
+            const tierLabel = L.tier_labels[p.userTier] || p.userTier;
             return `
               <div class="choice-slot">
-                <div class="choice-rank">${idx + 1}ª Scelta · ${escapeHtml(p.userTier)}</div>
+                <div class="choice-rank">${escapeHtml(L.pl_choice(idx + 1))} · ${escapeHtml(tierLabel)}</div>
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
                   <div>
                     <div class="dest-name" data-detail="${p.dest.portale_idx}">${escapeHtml(p.dest.nome)}</div>
-                    <div class="dest-meta">${escapeHtml(p.dest.paese)} · ${p.dest.posti_lm_2728} posti · ${p.dest.mesi_per_posto_2728} mesi · Sem: ${escapeHtml(p.dest.semestri_compatibili || 'N/D')}</div>
+                    <div class="dest-meta">${escapeHtml(p.dest.paese)} · ${p.dest.posti_lm_2728} ${escapeHtml(L.seats_word)} · ${p.dest.mesi_per_posto_2728} ${escapeHtml(L.months_word)} · Sem: ${escapeHtml(p.dest.semestri_compatibili || 'N/D')}</div>
                   </div>
                   <div style="display:flex;gap:5px;align-items:center;">
                     ${statoBadgeHtml(p.eval.stato)}
@@ -761,7 +857,7 @@
                   </div>
                 </div>
                 <div class="dest-meta mono" style="margin-top:6px;">
-                  Lingua: ${p.eval.pt_20}/20${p.eval.pt_10 > 0 ? ` + ${p.eval.pt_10} bonus` : ''} pt (gap ${p.eval.gap_linguistico}) · Pressione R27: ${r27}
+                  ${state.uiLang === 'en' ? 'Lang' : 'Lingua'}: ${p.eval.pt_20}/20${p.eval.pt_10 > 0 ? ` + ${p.eval.pt_10} bonus` : ''} pt (gap ${p.eval.gap_linguistico}) · R27: ${r27}
                 </div>
               </div>
             `;
@@ -772,14 +868,15 @@
   }
 
   function openDetailModal(portaleIdx) {
+    const L = t();
     const d = state.dests.find(x => x.portale_idx === Number(portaleIdx));
     if (!d) return;
     const ev = state.evalMap.get(d.portale_idx);
 
     document.getElementById('modal-title').textContent = d.nome;
-    document.getElementById('modal-subtitle').textContent = `${d.paese} · ${d.codice_sede} · ${BANDO_LABELS[d.programma_db] || d.programma_db}`;
+    document.getElementById('modal-subtitle').textContent = `${d.paese} · ${d.codice_sede} · ${getBandoLabel(d.programma_db)}`;
 
-    const r26 = d.r_domanda_1a != null ? `${d.r_domanda_1a}x` : 'Nuovo';
+    const r26 = d.r_domanda_1a != null ? `${d.r_domanda_1a}x` : L.new_lbl;
     const r27 = d.r_2728_proiettato != null ? `${d.r_2728_proiettato}x` : 'N/D';
     const bonusBadge = ev.bonus_lang_label
       ? `<span class="badge ${ev.pt_10 > 0 ? 'badge-si' : 'badge-bando'} mono">+${ev.pt_10}/10 pt bonus (${escapeHtml(ev.bonus_lang_label)})</span>`
@@ -787,30 +884,33 @@
 
     const bEntry = state.bolliniMap.get(d.portale_idx);
     const bollinoModalBadge = bEntry && bEntry.bollino_portale && bEntry.bollino_portale !== 'N/A_NO_ULISSE'
-      ? `<span class="badge badge-bando" title="${escapeHtml(bEntry.bollino_descrizione_portale || '')}">Portale UNIPD: ${escapeHtml(bEntry.bollino_portale)}</span>`
+      ? `<span class="badge badge-bando" title="${escapeHtml(bEntry.bollino_descrizione_portale || '')}">UNIPD Portal: ${escapeHtml(L.bollini_labels[bEntry.bollino_portale] || bEntry.bollino_portale)}</span>`
       : '';
+
+    const isEn = state.uiLang === 'en';
+    const tierLbl = L.tier_labels[state.tiers[d.portale_idx] || 'Non valutata'] || 'Non valutata';
 
     document.getElementById('modal-body').innerHTML = `
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         ${statoBadgeHtml(ev.stato)}
         ${accessBadgeHtml(ev.accessibilita, ev.boostedByBonus)}
-        <span class="badge badge-bando">Tier: ${escapeHtml(state.tiers[d.portale_idx] || 'Non valutata')}</span>
-        <span class="badge badge-bando mono">Lingua: ${ev.pt_20}/20 pt (Gap ${ev.gap_linguistico})</span>
+        <span class="badge badge-bando">Tier: ${escapeHtml(tierLabelOrRaw(tierLbl))}</span>
+        <span class="badge badge-bando mono">${isEn ? 'Lang' : 'Lingua'}: ${ev.pt_20}/20 pt (Gap ${ev.gap_linguistico})</span>
         ${bonusBadge}
         ${bollinoModalBadge}
       </div>
 
       <div class="detail-grid">
-        <div class="detail-box"><div class="detail-box-label">Posti LM 27/28</div><div class="detail-box-val mono">${d.posti_lm_2728 ?? '-'}</div></div>
-        <div class="detail-box"><div class="detail-box-label">Mesi borsa</div><div class="detail-box-val mono">${d.mesi_per_posto_2728 ?? '-'}</div></div>
-        <div class="detail-box"><div class="detail-box-label">Semestri compatibili</div><div class="detail-box-val mono">${escapeHtml(d.semestri_compatibili || 'N/D')}</div></div>
-        <div class="detail-box"><div class="detail-box-label">Pressione R26 &rarr; R27</div><div class="detail-box-val mono">${r26} &rarr; ${r27}</div></div>
-        <div class="detail-box"><div class="detail-box-label">Subentri (max rank)</div><div class="detail-box-val mono">${d.subentrati_vinc || 0} (${d.max_rank_1a_subentrato ?? '-'})</div></div>
-        <div class="detail-box"><div class="detail-box-label">Posti 2ª chiamata / Rinunce</div><div class="detail-box-val mono">${d.posti_2a || 0} / ${d.vinc_1a_vincitori_altrove || 0}</div></div>
+        <div class="detail-box"><div class="detail-box-label">${isEn ? 'MSc Seats 27/28' : 'Posti LM 27/28'}</div><div class="detail-box-val mono">${d.posti_lm_2728 ?? '-'}</div></div>
+        <div class="detail-box"><div class="detail-box-label">${isEn ? 'Grant months' : 'Mesi borsa'}</div><div class="detail-box-val mono">${d.mesi_per_posto_2728 ?? '-'}</div></div>
+        <div class="detail-box"><div class="detail-box-label">${isEn ? 'Semesters' : 'Semestri compatibili'}</div><div class="detail-box-val mono">${escapeHtml(d.semestri_compatibili || 'N/D')}</div></div>
+        <div class="detail-box"><div class="detail-box-label">${isEn ? 'Demand R26 → R27' : 'Pressione R26 → R27'}</div><div class="detail-box-val mono">${r26} &rarr; ${r27}</div></div>
+        <div class="detail-box"><div class="detail-box-label">${isEn ? 'Replacements (max rank)' : 'Subentri (max rank)'}</div><div class="detail-box-val mono">${d.subentrati_vinc || 0} (${d.max_rank_1a_subentrato ?? '-'})</div></div>
+        <div class="detail-box"><div class="detail-box-label">${isEn ? '2nd call / Dropouts' : 'Posti 2ª chiamata / Rinunce'}</div><div class="detail-box-val mono">${d.posti_2a || 0} / ${d.vinc_1a_vincitori_altrove || 0}</div></div>
       </div>
 
       <div>
-        <p class="section-label">Verifica Requisiti Linguistici (Regole Scheda)</p>
+        <p class="section-label">${isEn ? 'Language Requirements Verification (Partner Rules)' : 'Verifica Requisiti Linguistici (Regole Scheda)'}</p>
         <div style="display:flex;flex-direction:column;gap:6px;">
           ${ev.ruleResults.map(rr => {
             const r = rr.rule;
@@ -821,7 +921,7 @@
               r.livello_cefr || (r.score_overall_min != null ? `>= ${r.score_overall_min}` : ''),
               r.min_tutte_sezioni ? `min sez ${r.min_tutte_sezioni}` : '',
               r.online_ammesso === 'NO' ? 'NO online' : '',
-              r.validita_max_anni ? `<= ${r.validita_max_anni} anni` : ''
+              r.validita_max_anni ? `<= ${r.validita_max_anni} ${isEn ? 'yrs' : 'anni'}` : ''
             ].filter(Boolean).join(' · ');
 
             return `
@@ -837,15 +937,19 @@
         </div>
       </div>
 
-      ${d.lingua_2728 ? `<div><p class="section-label">Testo Originale Requisiti Lingua (Portale)</p><div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(d.lingua_2728)}</div></div>` : ''}
-      ${d.dipartimento_fit ? `<div><p class="section-label">Area / Dipartimento Fit</p><div>${escapeHtml(d.dipartimento_fit)}</div></div>` : ''}
-      ${d.note_esami ? `<div><p class="section-label">Note Esami &amp; Strategia</p><div>${escapeHtml(d.note_esami)}</div></div>` : ''}
-      ${d.attivita_2728 ? `<div><p class="section-label">Attività Ammesse</p><div style="font-size:12.5px;color:var(--text-secondary);">${escapeHtml(d.attivita_2728)}</div></div>` : ''}
-      ${d.restrizioni_2728 ? `<div><p class="section-label">Restrizioni di Facoltà / Corsi</p><div style="font-size:12.5px;color:var(--text-secondary);">${escapeHtml(d.restrizioni_2728)}</div></div>` : ''}
-      ${d.note_portale_2728 ? `<div><p class="section-label">Note Portale / Finanziarie</p><div style="font-size:12.5px;color:var(--text-secondary);">${escapeHtml(d.note_portale_2728)}</div></div>` : ''}
+      ${d.lingua_2728 ? `<div><p class="section-label">${isEn ? 'Original Portal Language Text' : 'Testo Originale Requisiti Lingua (Portale)'}</p><div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(d.lingua_2728)}</div></div>` : ''}
+      ${d.dipartimento_fit ? `<div><p class="section-label">${isEn ? 'Department / Academic Fit' : 'Area / Dipartimento Fit'}</p><div>${escapeHtml(d.dipartimento_fit)}</div></div>` : ''}
+      ${d.note_esami ? `<div><p class="section-label">${isEn ? 'Exams & Strategy Notes' : 'Note Esami & Strategia'}</p><div>${escapeHtml(d.note_esami)}</div></div>` : ''}
+      ${d.attivita_2728 ? `<div><p class="section-label">${isEn ? 'Allowed Activities' : 'Attività Ammesse'}</p><div style="font-size:12.5px;color:var(--text-secondary);">${escapeHtml(d.attivita_2728)}</div></div>` : ''}
+      ${d.restrizioni_2728 ? `<div><p class="section-label">${isEn ? 'Faculty / Course Restrictions' : 'Restrizioni di Facoltà / Corsi'}</p><div style="font-size:12.5px;color:var(--text-secondary);">${escapeHtml(d.restrizioni_2728)}</div></div>` : ''}
+      ${d.note_portale_2728 ? `<div><p class="section-label">${isEn ? 'Portal / Financial Notes' : 'Note Portale / Finanziarie'}</p><div style="font-size:12.5px;color:var(--text-secondary);">${escapeHtml(d.note_portale_2728)}</div></div>` : ''}
     `;
 
     document.getElementById('detail-modal').classList.add('open');
+  }
+
+  function tierLabelOrRaw(val) {
+    return val;
   }
 
   function renderAll() {
@@ -870,28 +974,44 @@
       });
     });
 
+    // Language switch
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextLang = btn.dataset.lang === 'en' ? 'en' : 'it';
+        if (nextLang === state.uiLang) return;
+        state.uiLang = nextLang;
+        saveUiLang();
+        applyStaticI18n();
+        renderCertificationsList();
+        renderAll();
+      });
+    });
+
     // Toggle disclaimer body
     document.getElementById('disclaimer-toggle').addEventListener('click', () => {
+      const L = t();
       const body = document.getElementById('disclaimer-body');
       body.classList.toggle('collapsed');
       document.getElementById('btn-toggle-disclaimer').textContent =
-        body.classList.contains('collapsed') ? 'Mostra guida e link' : 'Nascondi';
+        body.classList.contains('collapsed') ? L.disc_show : L.disc_hide;
     });
 
     // Toggle profile body
     document.getElementById('profile-toggle').addEventListener('click', () => {
+      const L = t();
       const body = document.getElementById('profile-body');
       body.classList.toggle('collapsed');
       document.getElementById('btn-toggle-profile').textContent =
-        body.classList.contains('collapsed') ? 'Modifica certificati' : 'Nascondi pannello';
+        body.classList.contains('collapsed') ? L.prof_show : L.prof_hide;
     });
 
     // Toggle legend
     document.getElementById('btn-toggle-legend').addEventListener('click', () => {
+      const L = t();
       const leg = document.getElementById('explorer-legend');
       leg.classList.toggle('hidden');
       document.getElementById('btn-toggle-legend').textContent =
-        leg.classList.contains('hidden') ? 'Mostra legenda' : 'Nascondi legenda';
+        leg.classList.contains('hidden') ? L.btn_show_legend : L.btn_hide_legend;
     });
 
     // Curriculum & activity selectors
@@ -1183,6 +1303,7 @@
     state.tiers = loadTiers(state.dests);
 
     bindEvents();
+    applyStaticI18n();
     renderCertificationsList();
     renderAll();
   }

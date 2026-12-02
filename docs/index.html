@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mobilità UNIPD 2027/28 — IN2939 Explorer &amp; Planner</title>
-  <meta name="description" content="Strumento statico di supporto alle candidature di mobilità internazionale UNIPD 2027/28 per LM Mathematical Engineering (IN2939): verifica linguistica sulle 4 abilità, Tier List e distribuzione tra i bandi.">
+  <meta name="description" content="Strumento statico di supporto alle candidature di mobilità internazionale UNIPD 2027/28 per LM Mathematical Engineering (IN2939): verifica linguistica, Tier List e distribuzione tra i bandi.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,22 +16,29 @@
       <div class="brand">
         <div class="brand-mark">IN2939</div>
         <div>
-          <h1 class="brand-title">Mobilità UNIPD 2027/28 — Mathematical Engineering</h1>
-          <p class="brand-sub">Tool di supporto alla scelta delle candidature di mobilità Erasmus+ e Ulisse</p>
+          <h1 class="brand-title" data-i18n="brand_title">Mobilità UNIPD 2027/28 — Mathematical Engineering</h1>
+          <p class="brand-sub" data-i18n="brand_sub">Tool di supporto alla scelta delle candidature di mobilità Erasmus+ e Ulisse</p>
         </div>
       </div>
 
-      <nav class="nav-tabs" aria-label="Moduli applicativi">
-        <button type="button" class="nav-tab active" data-tab="explorer" id="tab-explorer">
-          1. Esplora <span class="tab-count" id="badge-si-count">0 SI</span>
-        </button>
-        <button type="button" class="nav-tab" data-tab="tierlist" id="tab-tierlist">
-          2. Tier List <span class="tab-count" id="badge-rated-count">0/53</span>
-        </button>
-        <button type="button" class="nav-tab" data-tab="planner" id="tab-planner">
-          3. Candidature
-        </button>
-      </nav>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <nav class="nav-tabs" aria-label="Moduli applicativi">
+          <button type="button" class="nav-tab active" data-tab="explorer" id="tab-explorer">
+            <span data-i18n="tab_explorer">1. Esplora</span> <span class="tab-count" id="badge-si-count">0 SI</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="tierlist" id="tab-tierlist">
+            <span data-i18n="tab_tierlist">2. Tier List</span> <span class="tab-count" id="badge-rated-count">0/53</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="planner" id="tab-planner">
+            <span data-i18n="tab_planner">3. Candidature</span>
+          </button>
+        </nav>
+
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="it" id="btn-lang-it">IT</button>
+          <button type="button" class="lang-btn" data-lang="en" id="btn-lang-en">EN</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -40,31 +47,27 @@
     <section class="profile-card" aria-label="Descrizione web app, avviso AI e risorse ufficiali UNIPD">
       <div class="profile-header" id="disclaimer-toggle">
         <div class="profile-header-left">
-          <span class="profile-title">Cosa fa questa Web App &amp; Risorse Ufficiali UNIPD (2027/28)</span>
-          <span class="summary-pill">Guida rapida &amp; link ufficiali</span>
+          <span class="profile-title" data-i18n="disc_title">Cosa fa questa Web App &amp; Risorse Ufficiali UNIPD (2027/28)</span>
+          <span class="summary-pill" data-i18n="disc_pill">Guida rapida &amp; link ufficiali</span>
         </div>
         <button type="button" class="btn btn-sm" id="btn-toggle-disclaimer">Nascondi</button>
       </div>
 
       <div class="profile-body-stack" id="disclaimer-body">
         <div style="font-size:13px;color:var(--text-secondary);line-height:1.55;">
-          <p style="margin:0 0 8px;">
-            Questa <strong>web app</strong> raccoglie in un&rsquo;unica interfaccia tutte le <strong>53 destinazioni</strong> eleggibili per <strong>LM Mathematical Engineering (IN2939)</strong> sui 4 bandi di mobilità 2027/28 (<em>Ulisse</em>, <em>Erasmus+ Ingegneria</em>, <em>Erasmus+ Ateneo</em>, <em>Erasmus+ KA171</em>), verificando l&rsquo;idoneità linguistica e mostrando quanto è competitivo vincere la borsa per ciascuna meta (pressione delle richieste e accessibilità relativa).
-          </p>
+          <p style="margin:0 0 8px;" data-i18n-html="disc_intro_p"></p>
           <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;">
-            <li><strong>Imposta il Profilo Personale:</strong> scegli il tuo curriculum (<em>Financial Engineering</em> o <em>Mathematical Modelling</em>) e aggiungi le certificazioni linguistiche in tuo possesso o che prevedi di conseguire.</li>
-            <li><strong>Nella pagina <em>1. Esplora</em>:</strong> verifica quali sedi risultano idonee (<code>SI</code> / <code>COND</code> / <code>NO</code>), il punteggio lingua su 20 pt (più eventuale bonus +10 pt), la pressione delle richieste (<code>26/27 &rarr; 27/28</code> e bollini Ulisse) e simula nella sezione <em>What-If</em> in fondo alla pagina cosa sbloccheresti migliorando il certificato.</li>
-            <li><strong>Nelle pagine <em>2. Tier List</em> e <em>3. Candidature</em>:</strong> nella pagina <em>Tier List</em> trascina (o assegna con <code>T1</code>/<code>T2</code>/<code>T3</code>) le tue mete preferite nei 3 Tier; nella pagina <em>Candidature</em> ottieni una proposta di distribuzione coerente con i vincoli dei Bandi.</li>
+            <li data-i18n-html="disc_li1"></li>
+            <li data-i18n-html="disc_li2"></li>
+            <li data-i18n-html="disc_li3"></li>
           </ul>
         </div>
 
-        <div class="disclaimer-notice" style="margin-bottom:0;">
-          <strong>Nota importante:</strong> questo progetto è stato condotto con l&rsquo;assistenza di strumenti di intelligenza artificiale e i dati o le valutazioni riportate potrebbero contenere errori o imprecisioni. Si consiglia di verificare sempre requisiti, scadenze e punteggi facendo riferimento alla <strong>documentazione ufficiale UNIPD</strong>.
-        </div>
+        <div class="disclaimer-notice" style="margin-bottom:0;" data-i18n-html="disc_notice"></div>
 
         <div class="disclaimer-grid">
           <div class="disclaimer-col">
-            <h3>1. Bandi Ufficiali, Criteri e Graduatorie</h3>
+            <h3 data-i18n="disc_col1">1. Bandi Ufficiali, Criteri e Graduatorie</h3>
             <ul class="disclaimer-list">
               <li><a href="https://www.unipd.it/erasmus-studio" target="_blank" rel="noopener noreferrer">Erasmus+ Studio (Bando Ateneo, KA171, Criteri)</a></li>
               <li><a href="https://www.unipd.it/ulisse" target="_blank" rel="noopener noreferrer">Bando Ulisse (Mobilità Extra-UE)</a></li>
@@ -74,7 +77,7 @@
           </div>
 
           <div class="disclaimer-col">
-            <h3>2. Portale Accordi e Documentazione Operativa</h3>
+            <h3 data-i18n="disc_col2">2. Portale Accordi e Documentazione Operativa</h3>
             <ul class="disclaimer-list">
               <li><a href="https://www.service4mobility.com/europe/PortalServlet?identifier=PADOVA01&amp;showPartner=0&amp;showAll=0&amp;showAgreements=1&amp;kz_bew_art=OUT&amp;kz_bew_pers=S&amp;preselectTab=ver_nav_button" target="_blank" rel="noopener noreferrer">Portale Service4Mobility UNIPD</a> (elenco accordi, posti, lingue e bollini)</li>
               <li><a href="https://www.unipd.it/mobility-agreements" target="_blank" rel="noopener noreferrer">Pagina informativa Mobility Agreements UNIPD</a></li>
@@ -82,7 +85,7 @@
           </div>
 
           <div class="disclaimer-col">
-            <h3>3. Moodle Ingegneria &amp; Contatti Uffici</h3>
+            <h3 data-i18n="disc_col3">3. Moodle Ingegneria &amp; Contatti Uffici</h3>
             <ul class="disclaimer-list">
               <li><a href="https://stem.elearning.unipd.it/course/view.php?id=16193" target="_blank" rel="noopener noreferrer">Corso Moodle &ldquo;Erasmus + Studio - SEMP&rdquo;</a> (Ingegneria)</li>
               <li><a href="https://stem.elearning.unipd.it/course/section.php?id=166125" target="_blank" rel="noopener noreferrer">Sezione Factsheet Università Partner</a> (Moodle Ingegneria)</li>
@@ -99,7 +102,7 @@
     <section class="profile-card" aria-label="Profilo personale">
       <div class="profile-header" id="profile-toggle">
         <div class="profile-header-left">
-          <span class="profile-title">Profilo Personale (Curriculum &amp; Certificazioni)</span>
+          <span class="profile-title" data-i18n="prof_title">Profilo Personale (Curriculum &amp; Certificazioni)</span>
           <div class="profile-summary-pills" id="profile-summary-pills"></div>
         </div>
         <button type="button" class="btn btn-sm" id="btn-toggle-profile">Nascondi pannello</button>
@@ -109,27 +112,25 @@
         <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
           <div style="display:flex;flex-wrap:wrap;gap:12px;flex:1;">
             <div class="field" style="min-width:250px;flex:1;max-width:380px;">
-              <label for="user-curriculum">Curriculum LM Mathematical Engineering (IN2939)</label>
+              <label for="user-curriculum" data-i18n="lbl_curriculum">Curriculum LM Mathematical Engineering (IN2939)</label>
               <select id="user-curriculum">
-                <option value="ALL">Non specificato (mostra tutti i flussi)</option>
-                <option value="FE">Financial Engineering</option>
-                <option value="MMES">Mathematical Modelling for Engineering and Science</option>
+                <option value="ALL" data-i18n="curr_all">Non specificato (mostra tutti i flussi)</option>
+                <option value="FE" data-i18n="curr_fe">Financial Engineering</option>
+                <option value="MMES" data-i18n="curr_mmes">Mathematical Modelling for Engineering and Science</option>
               </select>
             </div>
             <div class="field" style="min-width:220px;flex:1;max-width:340px;">
-              <label for="user-activity">Attività prevista in mobilità</label>
+              <label for="user-activity" data-i18n="lbl_activity">Attività prevista in mobilità</label>
               <select id="user-activity">
-                <option value="ALL">Esami e/o Tesi (mostra tutte)</option>
-                <option value="EXAMS">Solo esami / Corsi (escludi accordi Solo Tesi)</option>
+                <option value="ALL" data-i18n="act_all">Esami e/o Tesi (mostra tutte)</option>
+                <option value="EXAMS" data-i18n="act_exams">Solo esami / Corsi (escludi accordi Solo Tesi)</option>
               </select>
             </div>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-add-cert">+ Aggiungi certificazione</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-add-cert" data-i18n="btn_add_cert">+ Aggiungi certificazione</button>
         </div>
 
-        <p style="margin:0;font-size:12.5px;color:var(--text-secondary);">
-          Inserisci una o più certificazioni e indica la tempistica: solo <strong>Erasmus+ Ingegneria</strong> (post-selezione) ammette certificati conseguiti <em>dopo la candidatura</em> (0 pt in domanda); <strong>Ulisse</strong> e <strong>Ateneo</strong> li richiedono già alla domanda. <strong>ESILV (Parigi)</strong> è riservato al curriculum <em>Financial Engineering</em>.
-        </p>
+        <p style="margin:0;font-size:12.5px;color:var(--text-secondary);" data-i18n-html="prof_hint"></p>
 
         <div class="cert-list" id="cert-list"></div>
       </div>
@@ -141,54 +142,36 @@
 
       <div class="panel">
         <div class="panel-header">
-          <h2 class="panel-title">Esploratore Destinazioni IN2939 (53 sedi)</h2>
+          <h2 class="panel-title" data-i18n="exp_title">Esploratore Destinazioni IN2939 (53 sedi)</h2>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm hidden" id="btn-reset-sort">Raggruppa per Continente</button>
+            <button type="button" class="btn btn-sm hidden" id="btn-reset-sort" data-i18n="btn_reset_sort">Raggruppa per Continente</button>
             <button type="button" class="btn btn-sm" id="btn-toggle-legend">Nascondi legenda</button>
-            <span class="mono" id="explorer-count" style="font-size:12px;color:var(--muted);">Caricamento...</span>
+            <span class="mono" id="explorer-count" style="font-size:12px;color:var(--muted);">...</span>
           </div>
         </div>
 
         <div class="legend-panel" id="explorer-legend">
           <div class="legend-grid">
-            <div class="legend-item">
-              <strong>Destinazione / Paese / Semestri:</strong> nome ateneo, codice sede e semestri compatibili (<code>1S</code>, <code>2S</code>, <code>1S,2S_post</code> = posticipo ammesso ex Art. 6.1). Clicca sul nome per aprire la scheda completa.
-            </div>
-            <div class="legend-item">
-              <strong>Bando:</strong> programma di mobilità (<em>Ulisse</em>, <em>Erasmus+ Ingegneria</em>, <em>Erasmus+ Ateneo</em>, <em>Erasmus+ KA171</em>).
-            </div>
-            <div class="legend-item">
-              <strong>Idoneità (SI / COND / NO):</strong> verifica su 4 abilità, validità &le; 2 anni, modalità online e tempistica. <code>COND</code> (<em>Idoneo con condizioni</em>) indica che puoi candidarti ma con un vincolo specifico: es. su alcune sedi Ateneo in Germania sei ammesso solo se presenti nel piano di studi corsi interamente in Inglese (prendendo 0 pt sulla lingua del Paese), oppure su ESILV (Ingegneria) dove il B2 è richiesto obbligatoriamente dopo la selezione.
-            </div>
-            <div class="legend-item">
-              <strong>Pt Lingua (Gap):</strong> punteggio della lingua principale su base <code>20 pt</code> (<code>Gap = 20 - pt</code>). L&rsquo;eventuale seconda lingua (<code>+10 pt bonus</code>) è indicata a parte: non averla <strong>non penalizza</strong> il Gap.
-            </div>
-            <div class="legend-item">
-              <strong>Posti / Mesi:</strong> numero di posti LM <code>2027/28</code> eleggibili per IN2939 e durata mensile della borsa.
-            </div>
-            <div class="legend-item">
-              <strong>Pressione (R26 &rarr; R27):</strong> indica <strong>quanti candidati idonei ci sono per ogni posto disponibile</strong> (es. <code>2.5x</code> = 2,5 idonei per posto; <code>1.0x</code> = 1 idoneo per posto).
-              Il primo numero (<code>R26</code>) è il rapporto reale del <code>2026/27</code>; il secondo (<code>R27</code>) proietta gli stessi idonei sui <strong>nuovi posti <code>2027/28</code></strong> (se i posti aumentano il valore scende, es. <code>11.5x &rarr; 3.83x</code>; se restano uguali coincide, es. <code>2.5x &rarr; 2.5x</code>).
-              Sotto compaiono eventuali <strong>subentri</strong> (idonei ripescati per rinunce in 1ª chiamata) e <strong>posti in 2ª chiamata</strong> (rimasti vacanti). Per il <strong>Bando Ulisse</strong> è mostrato anche il <strong>bollino del portale UNIPD</strong>: <em>Verde</em> (bassa pressione), <em>Arancio</em> (~4 idonei/posto negli ultimi 3 anni), <em>Rosso</em> (~10 idonei/posto), <em>Nuova attivazione</em> (nessuno storico).
-            </div>
-            <div class="legend-item">
-              <strong>Accessibilità (Alta / Media / Contesa):</strong> <code>Alta</code> se <code>(R27 &le; 1.5x</code> o <code>posti 2ª &gt; 0</code> o <code>subentri &ge; 2</code> con <code>R27 &le; 2.5x)</code> e <code>Gap = 0</code>; <code>Media</code> se <code>1.5x &lt; R27 &le; 3.5x</code> (<code>Gap &le; 4</code>) o <code>R27 &le; 1.5x</code> (<code>Gap &le; 4</code>); <code>Contesa</code> altrimenti o se <code>COND</code>. Se possiedi una seconda lingua bonus (<code>&ge; 6 pt</code>, B1+) con <code>Gap = 0</code>, la fascia sale (<code>+Bonus</code>).
-            </div>
-            <div class="legend-item">
-              <strong>Tier Personale:</strong> fascia ordinale assegnata da te (<code>Tier 1</code>, <code>Tier 2</code>, <code>Tier 3</code>, <code>Non valutata</code>), sincronizzata con le sezioni Tier List e Candidature.
-            </div>
+            <div class="legend-item" data-i18n-html="leg_dest"></div>
+            <div class="legend-item" data-i18n-html="leg_bando"></div>
+            <div class="legend-item" data-i18n-html="leg_stato"></div>
+            <div class="legend-item" data-i18n-html="leg_pt"></div>
+            <div class="legend-item" data-i18n-html="leg_posti"></div>
+            <div class="legend-item" data-i18n-html="leg_press"></div>
+            <div class="legend-item" data-i18n-html="leg_acc"></div>
+            <div class="legend-item" data-i18n-html="leg_tier"></div>
           </div>
         </div>
 
         <div class="filters-bar">
           <div class="field">
-            <label for="filter-search">Cerca sede, paese, codice o dipartimento</label>
-            <input type="text" id="filter-search" placeholder="Es. Montreal, Giappone, Dublino, Statistics...">
+            <label for="filter-search" data-i18n="flt_search_lbl">Cerca sede, paese, codice o dipartimento</label>
+            <input type="text" id="filter-search" data-i18n-ph="flt_search_ph" placeholder="Es. Montreal, Giappone, Dublino, Statistics...">
           </div>
           <div class="field">
-            <label for="filter-bando">Bando</label>
+            <label for="filter-bando" data-i18n="flt_bando">Bando</label>
             <select id="filter-bando">
-              <option value="ALL">Tutti i bandi</option>
+              <option value="ALL" data-i18n="flt_bando_all">Tutti i bandi</option>
               <option value="Ulisse">Ulisse</option>
               <option value="Erasmus_Ingegneria">Erasmus+ Ingegneria</option>
               <option value="Erasmus_Ateneo">Erasmus+ Ateneo</option>
@@ -196,32 +179,32 @@
             </select>
           </div>
           <div class="field">
-            <label for="filter-stato">Idoneità linguistica</label>
+            <label for="filter-stato" data-i18n="flt_stato">Idoneità linguistica</label>
             <select id="filter-stato">
-              <option value="ALL">Tutti gli stati</option>
-              <option value="SI">Solo SI</option>
-              <option value="COND">Solo COND</option>
-              <option value="SI_COND">SI + COND</option>
-              <option value="NO">Solo NO</option>
+              <option value="ALL" data-i18n="flt_stato_all">Tutti gli stati</option>
+              <option value="SI" data-i18n="flt_stato_si">Solo SI</option>
+              <option value="COND" data-i18n="flt_stato_cond">Solo COND</option>
+              <option value="SI_COND" data-i18n="flt_stato_sicond">SI + COND</option>
+              <option value="NO" data-i18n="flt_stato_no">Solo NO</option>
             </select>
           </div>
           <div class="field">
-            <label for="filter-access">Accessibilità relativa</label>
+            <label for="filter-access" data-i18n="flt_access">Accessibilità relativa</label>
             <select id="filter-access">
-              <option value="ALL">Tutte le fasce</option>
-              <option value="Alta">Alta</option>
-              <option value="Media">Media</option>
-              <option value="Contesa">Contesa</option>
+              <option value="ALL" data-i18n="flt_access_all">Tutte le fasce</option>
+              <option value="Alta" data-i18n-acc="Alta">Alta</option>
+              <option value="Media" data-i18n-acc="Media">Media</option>
+              <option value="Contesa" data-i18n-acc="Contesa">Contesa</option>
             </select>
           </div>
           <div class="field">
-            <label for="filter-tier">Tier personale</label>
+            <label for="filter-tier" data-i18n="flt_tier">Tier personale</label>
             <select id="filter-tier">
-              <option value="ALL">Tutti i Tier</option>
+              <option value="ALL" data-i18n="flt_tier_all">Tutti i Tier</option>
               <option value="Tier 1">Tier 1</option>
               <option value="Tier 2">Tier 2</option>
               <option value="Tier 3">Tier 3</option>
-              <option value="Non valutata">Non valutata</option>
+              <option value="Non valutata" data-i18n-tier="Non valutata">Non valutata</option>
             </select>
           </div>
         </div>
@@ -230,14 +213,14 @@
           <table>
             <thead>
               <tr>
-                <th data-sort="nome">Destinazione / Paese</th>
-                <th data-sort="bando">Bando</th>
-                <th data-sort="stato">Idoneità</th>
-                <th data-sort="gap">Pt Lingua (Gap)</th>
-                <th data-sort="posti">Posti / Mesi</th>
-                <th data-sort="r27">Pressione (R26 &rarr; R27)</th>
-                <th data-sort="access">Accessibilità</th>
-                <th data-sort="tier">Tier Personale</th>
+                <th data-sort="nome" data-i18n="th_dest">Destinazione / Paese</th>
+                <th data-sort="bando" data-i18n="th_bando">Bando</th>
+                <th data-sort="stato" data-i18n="th_stato">Idoneità</th>
+                <th data-sort="gap" data-i18n="th_gap">Pt Lingua (Gap)</th>
+                <th data-sort="posti" data-i18n="th_posti">Posti / Mesi</th>
+                <th data-sort="r27" data-i18n="th_press">Pressione (R26 &rarr; R27)</th>
+                <th data-sort="access" data-i18n="th_access">Accessibilità</th>
+                <th data-sort="tier" data-i18n="th_tier">Tier Personale</th>
               </tr>
             </thead>
             <tbody id="explorer-tbody"></tbody>
@@ -247,47 +230,47 @@
 
       <div class="panel">
         <div class="panel-header">
-          <h2 class="panel-title">Analisi &ldquo;What-If&rdquo; Linguistica</h2>
-          <span style="font-size:12px;color:var(--muted);">Simula l&rsquo;aggiunta di un certificato prima della candidatura rispetto al tuo profilo attuale</span>
+          <h2 class="panel-title" data-i18n="whatif_title">Analisi &ldquo;What-If&rdquo; Linguistica</h2>
+          <span style="font-size:12px;color:var(--muted);" data-i18n="whatif_sub">Simula l&rsquo;aggiunta di un certificato prima della candidatura rispetto al tuo profilo attuale</span>
         </div>
         <div class="whatif-grid" id="whatif-grid"></div>
       </div>
     </section>
 
-    <!-- MODULO 2: TIER LIST (Drag & Drop + Pulsanti rapidi) -->
+    <!-- MODULO 2: TIER LIST -->
     <section id="view-tierlist" class="hidden">
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title">Costruttore Tier List (Trascina o usa T1 / T2 / T3)</h2>
-            <p style="margin:2px 0 0;font-size:12.5px;color:var(--muted);">Trascina le sedi dalla colonna sinistra ai tre Tier a destra, oppure usa i pulsanti rapidi. Salvataggio automatico su <code>localStorage</code>.</p>
+            <h2 class="panel-title" data-i18n="tl_title">Costruttore Tier List (Trascina o usa T1 / T2 / T3)</h2>
+            <p style="margin:2px 0 0;font-size:12.5px;color:var(--muted);" data-i18n-html="tl_sub"></p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button type="button" class="btn btn-sm" id="btn-preset-tiers">Carica Preset IN2939</button>
-            <button type="button" class="btn btn-sm" id="btn-export-tiers">Esporta JSON</button>
-            <button type="button" class="btn btn-sm" id="btn-import-tiers">Importa JSON</button>
+            <button type="button" class="btn btn-sm" id="btn-preset-tiers" data-i18n="tl_preset">Carica Preset IN2939</button>
+            <button type="button" class="btn btn-sm" id="btn-export-tiers" data-i18n="tl_export">Esporta JSON</button>
+            <button type="button" class="btn btn-sm" id="btn-import-tiers" data-i18n="tl_import">Importa JSON</button>
             <input type="file" id="import-tiers-file" accept=".json" class="hidden">
-            <button type="button" class="btn btn-sm" id="btn-reset-tiers">Reset (tutte Non valutate)</button>
+            <button type="button" class="btn btn-sm" id="btn-reset-tiers" data-i18n="tl_reset">Reset (tutte Non valutate)</button>
           </div>
         </div>
 
         <div class="checkbox-row" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:14px;">
           <label class="checkbox-label">
             <input type="checkbox" id="opt-allow-unrated">
-            Consenti di usare anche destinazioni &ldquo;Non valutata&rdquo; come eventuale paracadute di sicurezza nella pagina <strong>3. Candidature</strong>
+            <span data-i18n-html="tl_allow_unrated"></span>
           </label>
         </div>
 
         <div class="tier-workspace" id="tier-workspace">
           <div class="tier-unrated-pane" id="dropzone-unrated" data-tier-target="Non valutata">
             <div class="tier-col-header">
-              <span>Sedi Non Valutate</span>
+              <span data-i18n="tl_unrated">Sedi Non Valutate</span>
               <span class="tab-count" id="count-unrated">0</span>
             </div>
             <div class="tier-unrated-filters">
-              <input type="text" id="tier-search" placeholder="Cerca sede..." style="padding:6px 9px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;">
+              <input type="text" id="tier-search" data-i18n-ph="tl_search_ph" placeholder="Cerca sede..." style="padding:6px 9px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;">
               <select id="tier-bando-filter" style="padding:6px 9px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;">
-                <option value="ALL">Tutti i bandi</option>
+                <option value="ALL" data-i18n="flt_bando_all">Tutti i bandi</option>
                 <option value="Ulisse">Ulisse</option>
                 <option value="Erasmus_Ingegneria">Ingegneria</option>
                 <option value="Erasmus_Ateneo">Ateneo</option>
@@ -300,7 +283,7 @@
           <div class="tier-tiers-stack">
             <div class="tier-dropzone" id="dropzone-t1" data-tier-target="Tier 1">
               <div class="tier-col-header">
-                <span>Tier 1 — Massima preferenza</span>
+                <span data-i18n="tl_t1">Tier 1 — Massima preferenza</span>
                 <span class="tab-count" id="count-t1">0</span>
               </div>
               <div class="tier-col-body" id="list-t1"></div>
@@ -308,7 +291,7 @@
 
             <div class="tier-dropzone" id="dropzone-t2" data-tier-target="Tier 2">
               <div class="tier-col-header">
-                <span>Tier 2 — Molto buone</span>
+                <span data-i18n="tl_t2">Tier 2 — Molto buone</span>
                 <span class="tab-count" id="count-t2">0</span>
               </div>
               <div class="tier-col-body" id="list-t2"></div>
@@ -316,7 +299,7 @@
 
             <div class="tier-dropzone" id="dropzone-t3" data-tier-target="Tier 3">
               <div class="tier-col-header">
-                <span>Tier 3 — Buone / Alternative</span>
+                <span data-i18n="tl_t3">Tier 3 — Buone / Alternative</span>
                 <span class="tab-count" id="count-t3">0</span>
               </div>
               <div class="tier-col-body" id="list-t3"></div>
@@ -326,29 +309,29 @@
       </div>
     </section>
 
-    <!-- MODULO 3: MOTORE DI DISTRIBUZIONE -->
+    <!-- MODULO 3: CANDIDATURE -->
     <section id="view-planner" class="hidden">
       <div class="panel">
         <div class="panel-header">
-          <h2 class="panel-title">Distribuzione Candidature tra i Bandi</h2>
-          <span style="font-size:12px;color:var(--muted);">Massimizza il Tier raggiungibile rispettando i vincoli dei Bandi</span>
+          <h2 class="panel-title" data-i18n="pl_title">Distribuzione Candidature tra i Bandi</h2>
+          <span style="font-size:12px;color:var(--muted);" data-i18n="pl_sub">Massimizza il Tier raggiungibile rispettando i vincoli dei Bandi</span>
         </div>
 
         <div class="planner-controls">
           <div class="field">
-            <label for="planner-mode">Strategia di allocazione</label>
+            <label for="planner-mode" data-i18n="pl_mode_lbl">Strategia di allocazione</label>
             <select id="planner-mode">
-              <option value="prudente">Prudente (consigliata — impone almeno 1 paracadute Alta)</option>
-              <option value="ambiziosa">Ambiziosa (massimizza Tier su tutte le scelte)</option>
+              <option value="prudente" data-i18n="pl_mode_prud">Prudente (consigliata — impone almeno 1 paracadute Alta)</option>
+              <option value="ambiziosa" data-i18n="pl_mode_amb">Ambiziosa (massimizza Tier su tutte le scelte)</option>
             </select>
           </div>
           <label class="checkbox-label">
             <input type="checkbox" id="planner-include-cond">
-            Includi destinazioni con stato COND (es. soli corsi EN)
+            <span data-i18n="pl_inc_cond">Includi destinazioni con stato COND (es. soli corsi EN)</span>
           </label>
           <label class="checkbox-label">
             <input type="checkbox" id="planner-double-mobility">
-            Verifica Doppia Mobilità (Ulisse Art. 6.1: 1S + 2S)
+            <span data-i18n="pl_dbl_mob">Verifica Doppia Mobilità (Ulisse Art. 6.1: 1S + 2S)</span>
           </label>
         </div>
       </div>
@@ -358,9 +341,7 @@
     </section>
   </main>
 
-  <footer class="app-footer">
-    Tutti i dati storici (2026/27 &rarr; 2027/28) sono aggregati e anonimizzati (nessuna matricola, escluse coorti pre-219). L&rsquo;accessibilità relativa non stima il punteggio di merito dei concorrenti e non costituisce garanzia di selezione.
-  </footer>
+  <footer class="app-footer" data-i18n-html="footer_text"></footer>
 
   <!-- Modal Dettaglio Destinazione -->
   <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -370,12 +351,13 @@
           <h3 id="modal-title" style="margin:0;font-size:17px;"></h3>
           <div id="modal-subtitle" style="font-size:12.5px;color:var(--muted);margin-top:3px;"></div>
         </div>
-        <button type="button" class="btn btn-sm" id="modal-close">Chiudi</button>
+        <button type="button" class="btn btn-sm" id="modal-close" data-i18n="modal_close">Chiudi</button>
       </div>
       <div class="modal-body" id="modal-body"></div>
     </div>
   </div>
 
+  <script src="js/i18n.js"></script>
   <script src="js/evaluator.js"></script>
   <script src="js/planner.js"></script>
   <script src="js/app.js"></script>
