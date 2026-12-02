@@ -212,7 +212,7 @@
     tiers: {},
     opts: loadOpts(),
     evalMap: new Map(),
-    sort: { key: 'tier', dir: 'asc' },
+    sort: { key: 'geo', dir: 'asc' },
     activeTab: 'explorer',
     draggedId: null
   };
@@ -465,32 +465,37 @@
       return true;
     });
 
-    const statoOrder = { SI: 1, COND: 2, NO: 3 };
-    const accOrder = { Alta: 1, Media: 2, Contesa: 3, 'Non idonea': 4 };
+    const resetBtn = document.getElementById('btn-reset-sort');
+    if (resetBtn) resetBtn.classList.toggle('hidden', state.sort.key === 'geo');
 
-    filtered.sort((a, b) => {
-      const evA = state.evalMap.get(a.portale_idx);
-      const evB = state.evalMap.get(b.portale_idx);
-      const tA = window.UnipdPlanner.getTierRank(state.tiers[a.portale_idx] || 'Non valutata');
-      const tB = window.UnipdPlanner.getTierRank(state.tiers[b.portale_idx] || 'Non valutata');
-      let cmp = 0;
+    if (state.sort.key !== 'geo') {
+      const statoOrder = { SI: 1, COND: 2, NO: 3 };
+      const accOrder = { Alta: 1, Media: 2, Contesa: 3, 'Non idonea': 4 };
 
-      switch (state.sort.key) {
-        case 'nome': cmp = a.nome.localeCompare(b.nome); break;
-        case 'bando': cmp = a.programma_db.localeCompare(b.programma_db); break;
-        case 'stato': cmp = statoOrder[evA.stato] - statoOrder[evB.stato]; break;
-        case 'gap': cmp = evA.gap_linguistico - evB.gap_linguistico; break;
-        case 'posti': cmp = (b.posti_lm_2728 || 0) - (a.posti_lm_2728 || 0); break;
-        case 'r27': cmp = (a.r_2728_proiettato ?? 99) - (b.r_2728_proiettato ?? 99); break;
-        case 'access': cmp = accOrder[evA.accessibilita] - accOrder[evB.accessibilita]; break;
-        case 'tier':
-        default:
-          cmp = tA - tB;
-          if (cmp === 0) cmp = (a.rank_preferenza || 999) - (b.rank_preferenza || 999);
-          break;
-      }
-      return state.sort.dir === 'asc' ? cmp : -cmp;
-    });
+      filtered.sort((a, b) => {
+        const evA = state.evalMap.get(a.portale_idx);
+        const evB = state.evalMap.get(b.portale_idx);
+        const tA = window.UnipdPlanner.getTierRank(state.tiers[a.portale_idx] || 'Non valutata');
+        const tB = window.UnipdPlanner.getTierRank(state.tiers[b.portale_idx] || 'Non valutata');
+        let cmp = 0;
+
+        switch (state.sort.key) {
+          case 'nome': cmp = a.nome.localeCompare(b.nome, 'it'); break;
+          case 'bando': cmp = a.programma_db.localeCompare(b.programma_db); break;
+          case 'stato': cmp = statoOrder[evA.stato] - statoOrder[evB.stato]; break;
+          case 'gap': cmp = evA.gap_linguistico - evB.gap_linguistico; break;
+          case 'posti': cmp = (b.posti_lm_2728 || 0) - (a.posti_lm_2728 || 0); break;
+          case 'r27': cmp = (a.r_2728_proiettato ?? 99) - (b.r_2728_proiettato ?? 99); break;
+          case 'access': cmp = accOrder[evA.accessibilita] - accOrder[evB.accessibilita]; break;
+          case 'tier':
+          default:
+            cmp = tA - tB;
+            if (cmp === 0) cmp = a.nome.localeCompare(b.nome, 'it');
+            break;
+        }
+        return state.sort.dir === 'asc' ? cmp : -cmp;
+      });
+    }
 
     document.getElementById('explorer-count').textContent = `Mostrate ${filtered.length} di ${state.dests.length} sedi`;
 
@@ -505,8 +510,7 @@
       return '';
     };
 
-    const tbody = document.getElementById('explorer-tbody');
-    tbody.innerHTML = filtered.map(d => {
+    const renderExplorerRow = d => {
       const ev = state.evalMap.get(d.portale_idx);
       const bEntry = state.bolliniMap.get(d.portale_idx);
       const userTier = state.tiers[d.portale_idx] || 'Non valutata';
@@ -551,7 +555,29 @@
           </td>
         </tr>
       `;
-    }).join('');
+    };
+
+    const tbody = document.getElementById('explorer-tbody');
+    if (state.sort.key === 'geo') {
+      const grouped = new Map();
+      GEO_ORDER.forEach(area => grouped.set(area, []));
+      filtered.forEach(d => {
+        const area = getGeoArea(d.paese);
+        if (!grouped.has(area)) grouped.set(area, []);
+        grouped.get(area).push(d);
+      });
+
+      let html = '';
+      for (const [area, items] of grouped.entries()) {
+        if (items.length === 0) continue;
+        items.sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
+        html += `<tr class="geo-table-row"><td colspan="8">${escapeHtml(area)} <span class="mono" style="margin-left:6px;color:var(--muted);">(${items.length})</span></td></tr>`;
+        html += items.map(renderExplorerRow).join('');
+      }
+      tbody.innerHTML = html;
+    } else {
+      tbody.innerHTML = filtered.map(renderExplorerRow).join('');
+    }
 
     renderWhatIf();
   }
@@ -937,6 +963,11 @@
         }
         renderExplorer();
       });
+    });
+
+    document.getElementById('btn-reset-sort').addEventListener('click', () => {
+      state.sort = { key: 'geo', dir: 'asc' };
+      renderExplorer();
     });
 
     // Tier List filters

@@ -1159,6 +1159,17 @@ tbody td {
   text-decoration: underline;
 }
 
+.geo-table-row td {
+  background: var(--surface-subtle);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--navy);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
 .hidden {
   display: none !important;
 }
