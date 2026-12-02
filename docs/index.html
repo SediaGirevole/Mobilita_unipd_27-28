@@ -43,15 +43,16 @@
   </header>
 
   <main class="container">
-    <!-- Avvisi & Scadenze Ufficiali -->
+    <!-- Avvisi & Scadenze Ufficiali (Richiudibile) -->
     <section class="profile-card" aria-label="Avvisi e scadenze ufficiali">
-      <div class="profile-header" style="cursor:default;">
+      <div class="profile-header" id="notices-toggle">
         <div class="profile-header-left">
           <span class="profile-title" data-i18n="avvisi_title">Avvisi &amp; Scadenze Ufficiali UNIPD (2027/28)</span>
           <span class="summary-pill highlight mono" data-i18n="avvisi_pill">14 gen 2027, ore 13:00</span>
         </div>
+        <button type="button" class="btn btn-sm btn-toggle-panel" id="btn-toggle-notices" aria-expanded="true">Nascondi avvisi</button>
       </div>
-      <div class="profile-body-stack" style="padding:14px 20px;">
+      <div class="profile-body-stack" id="notices-body" style="padding:14px 20px;">
         <div class="notices-grid">
           <div class="notice-box highlight-deadline">
             <h3 class="notice-box-title" data-i18n="avvisi_deadlines_title">Scadenza Presentazione Candidature (1ª Chiamata)</h3>
@@ -72,7 +73,7 @@
           <span class="profile-title" data-i18n="disc_title">Cosa fa questa Web App &amp; Risorse Ufficiali UNIPD (2027/28)</span>
           <span class="summary-pill" data-i18n="disc_pill">Guida rapida &amp; link ufficiali</span>
         </div>
-        <button type="button" class="btn btn-sm" id="btn-toggle-disclaimer">Nascondi</button>
+        <button type="button" class="btn btn-sm btn-toggle-panel" id="btn-toggle-disclaimer" aria-expanded="true">Nascondi</button>
       </div>
 
       <div class="profile-body-stack" id="disclaimer-body">
@@ -127,7 +128,7 @@
           <span class="profile-title" data-i18n="prof_title">Profilo Personale (Curriculum &amp; Certificazioni)</span>
           <div class="profile-summary-pills" id="profile-summary-pills"></div>
         </div>
-        <button type="button" class="btn btn-sm" id="btn-toggle-profile">Nascondi pannello</button>
+        <button type="button" class="btn btn-sm btn-toggle-panel" id="btn-toggle-profile" aria-expanded="true">Nascondi pannello</button>
       </div>
 
       <div class="profile-body-stack" id="profile-body">
@@ -167,7 +168,7 @@
           <h2 class="panel-title" data-i18n="exp_title">Esploratore Destinazioni IN2939 (53 sedi)</h2>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm hidden" id="btn-reset-sort" data-i18n="btn_reset_sort">Raggruppa per Continente</button>
-            <button type="button" class="btn btn-sm" id="btn-toggle-legend">Nascondi legenda</button>
+            <button type="button" class="btn btn-sm btn-toggle-panel" id="btn-toggle-legend" aria-expanded="true">Nascondi legenda</button>
             <span class="mono" id="explorer-count" style="font-size:12px;color:var(--muted);">...</span>
           </div>
         </div>

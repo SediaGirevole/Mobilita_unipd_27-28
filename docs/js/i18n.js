@@ -23,6 +23,8 @@
       avvisi_deadlines_html: '<strong>Bando Ulisse &amp; Erasmus+ Studio (Ateneo / Ingegneria):</strong> invio candidatura in Uniweb entro <strong>giovedì 14 gennaio 2027, ore 13:00</strong> (apertura Erasmus+ dal 3 dic 2026; accettazione posto entro il <strong>18 febbraio 2027, ore 13:00</strong>).',
       avvisi_fair_title: 'Mobility Fair 2026 — Venerdì 4 dicembre, ore 16:00',
       avvisi_fair_html: 'A <strong>Palazzo del Bo</strong> (via VIII Febbraio 2, Padova): banchetti informativi con studenti incoming (16:00–19:00) e sessioni su bandi 2027/28, mobilità brevi e programma Ulisse (ore 18:15 in inglese). <a href="https://www.unipd.it/events/mobility-fair-2026" target="_blank" rel="noopener noreferrer">Programma e dettagli evento &rarr;</a>',
+      avvisi_hide: 'Nascondi avvisi',
+      avvisi_show: 'Mostra avvisi',
 
       disc_title: 'Cosa fa questa Web App & Risorse Ufficiali UNIPD (2027/28)',
       disc_pill: 'Guida rapida & link ufficiali',
@@ -191,6 +193,8 @@
       avvisi_deadlines_html: '<strong>Ulisse &amp; Erasmus+ Studio (University-wide / Engineering):</strong> submit application in Uniweb by <strong>Thursday, January 14, 2027 at 13:00</strong> (Erasmus+ opens Dec 3, 2026; place acceptance by <strong>February 18, 2027 at 13:00</strong>).',
       avvisi_fair_title: 'Mobility Fair 2026 — Friday, Dec 4, 16:00',
       avvisi_fair_html: 'At <strong>Palazzo del Bo</strong> (via VIII Febbraio 2, Padova): info booths with incoming students (16:00–19:00) and info sessions on 2027/28 calls, short mobilities, and Ulisse (18:15 in English). <a href="https://www.unipd.it/events/mobility-fair-2026" target="_blank" rel="noopener noreferrer">Event program &amp; details &rarr;</a>',
+      avvisi_hide: 'Hide notices',
+      avvisi_show: 'Show notices',
 
       disc_title: 'What this Web App does & Official UNIPD Resources (2027/28)',
       disc_pill: 'Quick guide & official links',

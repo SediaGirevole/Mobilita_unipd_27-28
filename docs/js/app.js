@@ -279,17 +279,29 @@
       if (L.tier_labels[k]) el.textContent = L.tier_labels[k];
     });
 
+    const noticesBody = document.getElementById('notices-body');
+    const noticesCollapsed = noticesBody.classList.contains('collapsed');
+    const noticesBtn = document.getElementById('btn-toggle-notices');
+    noticesBtn.textContent = noticesCollapsed ? L.avvisi_show : L.avvisi_hide;
+    noticesBtn.setAttribute('aria-expanded', String(!noticesCollapsed));
+
     const discBody = document.getElementById('disclaimer-body');
-    document.getElementById('btn-toggle-disclaimer').textContent =
-      discBody.classList.contains('collapsed') ? L.disc_show : L.disc_hide;
+    const discCollapsed = discBody.classList.contains('collapsed');
+    const discBtn = document.getElementById('btn-toggle-disclaimer');
+    discBtn.textContent = discCollapsed ? L.disc_show : L.disc_hide;
+    discBtn.setAttribute('aria-expanded', String(!discCollapsed));
 
     const profBody = document.getElementById('profile-body');
-    document.getElementById('btn-toggle-profile').textContent =
-      profBody.classList.contains('collapsed') ? L.prof_show : L.prof_hide;
+    const profCollapsed = profBody.classList.contains('collapsed');
+    const profBtn = document.getElementById('btn-toggle-profile');
+    profBtn.textContent = profCollapsed ? L.prof_show : L.prof_hide;
+    profBtn.setAttribute('aria-expanded', String(!profCollapsed));
 
     const leg = document.getElementById('explorer-legend');
-    document.getElementById('btn-toggle-legend').textContent =
-      leg.classList.contains('hidden') ? L.btn_show_legend : L.btn_hide_legend;
+    const legHidden = leg.classList.contains('hidden');
+    const legBtn = document.getElementById('btn-toggle-legend');
+    legBtn.textContent = legHidden ? L.btn_show_legend : L.btn_hide_legend;
+    legBtn.setAttribute('aria-expanded', String(!legHidden));
 
     document.getElementById('btn-lang-it').classList.toggle('active', state.uiLang === 'it');
     document.getElementById('btn-lang-en').classList.toggle('active', state.uiLang === 'en');
@@ -987,13 +999,26 @@
       });
     });
 
+    // Toggle notices body
+    document.getElementById('notices-toggle').addEventListener('click', () => {
+      const L = t();
+      const body = document.getElementById('notices-body');
+      body.classList.toggle('collapsed');
+      const collapsed = body.classList.contains('collapsed');
+      const btn = document.getElementById('btn-toggle-notices');
+      btn.textContent = collapsed ? L.avvisi_show : L.avvisi_hide;
+      btn.setAttribute('aria-expanded', String(!collapsed));
+    });
+
     // Toggle disclaimer body
     document.getElementById('disclaimer-toggle').addEventListener('click', () => {
       const L = t();
       const body = document.getElementById('disclaimer-body');
       body.classList.toggle('collapsed');
-      document.getElementById('btn-toggle-disclaimer').textContent =
-        body.classList.contains('collapsed') ? L.disc_show : L.disc_hide;
+      const collapsed = body.classList.contains('collapsed');
+      const btn = document.getElementById('btn-toggle-disclaimer');
+      btn.textContent = collapsed ? L.disc_show : L.disc_hide;
+      btn.setAttribute('aria-expanded', String(!collapsed));
     });
 
     // Toggle profile body
@@ -1001,8 +1026,10 @@
       const L = t();
       const body = document.getElementById('profile-body');
       body.classList.toggle('collapsed');
-      document.getElementById('btn-toggle-profile').textContent =
-        body.classList.contains('collapsed') ? L.prof_show : L.prof_hide;
+      const collapsed = body.classList.contains('collapsed');
+      const btn = document.getElementById('btn-toggle-profile');
+      btn.textContent = collapsed ? L.prof_show : L.prof_hide;
+      btn.setAttribute('aria-expanded', String(!collapsed));
     });
 
     // Toggle legend
@@ -1010,8 +1037,10 @@
       const L = t();
       const leg = document.getElementById('explorer-legend');
       leg.classList.toggle('hidden');
-      document.getElementById('btn-toggle-legend').textContent =
-        leg.classList.contains('hidden') ? L.btn_show_legend : L.btn_hide_legend;
+      const hidden = leg.classList.contains('hidden');
+      const btn = document.getElementById('btn-toggle-legend');
+      btn.textContent = hidden ? L.btn_show_legend : L.btn_hide_legend;
+      btn.setAttribute('aria-expanded', String(!hidden));
     });
 
     // Curriculum & activity selectors
