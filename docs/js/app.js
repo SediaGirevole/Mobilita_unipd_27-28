@@ -16,11 +16,42 @@
     Erasmus_KA171: 'Erasmus+ KA171'
   };
 
-  const TIMING_LABELS = {
-    owned: 'Già posseduta',
-    by_deadline: 'Entro la domanda',
-    before_departure: 'Dopo (prima partenza)'
+  const GEO_ORDER = ['Europa', 'Nord America', 'America Latina', 'Asia', 'Oceania', 'Africa'];
+
+  const COUNTRY_TO_GEO = {
+    'Bosnia and Herzegovina': 'Europa',
+    France: 'Europa',
+    Francia: 'Europa',
+    Germania: 'Europa',
+    Germany: 'Europa',
+    Irlanda: 'Europa',
+    'Paesi Bassi': 'Europa',
+    Poland: 'Europa',
+    'Repubblica Ceca': 'Europa',
+    Romania: 'Europa',
+    Spagna: 'Europa',
+    Svizzera: 'Europa',
+    Ungheria: 'Europa',
+    Canada: 'Nord America',
+    USA: 'Nord America',
+    Argentina: 'America Latina',
+    Brazil: 'America Latina',
+    Chile: 'America Latina',
+    China: 'Asia',
+    Giappone: 'Asia',
+    Japan: 'Asia',
+    Malaysia: 'Asia',
+    'South Korea': 'Asia',
+    Taiwan: 'Asia',
+    Australia: 'Oceania',
+    'New Zealand': 'Oceania',
+    Morocco: 'Africa',
+    'South Africa': 'Africa'
   };
+
+  function getGeoArea(paese) {
+    return COUNTRY_TO_GEO[paese] || 'Altro';
+  }
 
   const LANG_TYPES = {
     EN: [
@@ -68,7 +99,7 @@
       id: 'c_' + Math.random().toString(36).slice(2, 9),
       lang,
       type,
-      timing: 'owned',
+      timing: 'by_deadline',
       validUnder2Years: true,
       isOnlineTest: false,
       ...(CERT_DEFAULTS[type] || {}),
@@ -78,7 +109,7 @@
 
   function defaultProfile() {
     return {
-      certifications: [makeCert({ lang: 'EN', type: 'CLA_TAL', cefr: 'B2', timing: 'owned' })]
+      certifications: [makeCert({ lang: 'EN', type: 'CLA_TAL', cefr: 'B2', timing: 'by_deadline' })]
     };
   }
 
@@ -87,7 +118,13 @@
       const raw = localStorage.getItem(STORAGE_KEYS.PROFILE);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.certifications)) return parsed;
+        if (parsed && Array.isArray(parsed.certifications)) {
+          parsed.certifications = parsed.certifications.map(c => ({
+            ...c,
+            timing: c.timing === 'before_departure' ? 'before_departure' : 'by_deadline'
+          }));
+          return parsed;
+        }
       }
     } catch (_) {}
     return defaultProfile();
@@ -213,7 +250,7 @@
       } else {
         desc = `${c.lang} ${c.type} ${c.overall || ''}`;
       }
-      const timingTag = c.timing === 'owned' ? '' : (c.timing === 'by_deadline' ? ' · entro domanda' : ' · prima partenza');
+      const timingTag = c.timing === 'before_departure' ? ' · dopo candidatura' : '';
       return `<span class="summary-pill highlight">${escapeHtml(desc + timingTag)}</span>`;
     });
 
@@ -302,9 +339,8 @@
             <div class="field">
               <label>Tempistica</label>
               <select data-cert-field="timing" data-cert-idx="${idx}">
-                <option value="owned" ${c.timing === 'owned' ? 'selected' : ''}>Già posseduta</option>
-                <option value="by_deadline" ${c.timing === 'by_deadline' ? 'selected' : ''}>Entro la domanda</option>
-                <option value="before_departure" ${c.timing === 'before_departure' ? 'selected' : ''}>Dopo (prima della partenza)</option>
+                <option value="by_deadline" ${c.timing !== 'before_departure' ? 'selected' : ''}>Possiedo già la certificazione o la conseguirò prima di candidarmi</option>
+                <option value="before_departure" ${c.timing === 'before_departure' ? 'selected' : ''}>La conseguirò dopo essermi candidato</option>
               </select>
             </div>
 
@@ -561,9 +597,32 @@
 
     const emptyMsg = msg => `<div style="font-size:12px;color:var(--muted);padding:12px;text-align:center;">${msg}</div>`;
 
-    document.getElementById('list-unrated').innerHTML = unratedFiltered.length > 0
-      ? unratedFiltered.map(d => renderTierCard(d, 'Non valutata')).join('')
-      : emptyMsg('Nessuna sede non valutata corrispondente al filtro.');
+    let unratedHtml = '';
+    if (unratedFiltered.length > 0) {
+      const grouped = new Map();
+      GEO_ORDER.forEach(area => grouped.set(area, []));
+      unratedFiltered.forEach(d => {
+        const area = getGeoArea(d.paese);
+        if (!grouped.has(area)) grouped.set(area, []);
+        grouped.get(area).push(d);
+      });
+
+      for (const [area, items] of grouped.entries()) {
+        if (items.length === 0) continue;
+        items.sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
+        unratedHtml += `
+          <div class="geo-group-header">
+            <span>${escapeHtml(area)}</span>
+            <span class="mono">${items.length}</span>
+          </div>
+          ${items.map(d => renderTierCard(d, 'Non valutata')).join('')}
+        `;
+      }
+    } else {
+      unratedHtml = emptyMsg('Nessuna sede non valutata corrispondente al filtro.');
+    }
+
+    document.getElementById('list-unrated').innerHTML = unratedHtml;
 
     document.getElementById('list-t1').innerHTML = t1.length > 0
       ? t1.map(d => renderTierCard(d, 'Tier 1')).join('')

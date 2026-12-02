@@ -241,9 +241,7 @@
     const results = eligibleCerts.map(c => ({ cert: c, res: checkCertAgainstRule(c, rule) }));
     const passed = results.find(x => x.res.ok);
     if (passed) {
-      const timingNote = passed.cert.timing === 'by_deadline'
-        ? ' (entro domanda)'
-        : (passed.cert.timing === 'before_departure' ? ' (prima della partenza)' : '');
+      const timingNote = passed.cert.timing === 'before_departure' ? ' (dopo candidatura)' : '';
       return { ok: true, reason: passed.res.reason + timingNote, timing: passed.cert.timing };
     }
 
@@ -253,7 +251,7 @@
       if (depOnly.some(c => checkCertAgainstRule(c, rule).ok)) {
         return {
           ok: false,
-          reason: 'Certificato previsto prima della partenza (richiesto già in domanda)'
+          reason: 'Certificato previsto dopo la candidatura (richiesto già in domanda)'
         };
       }
     }
