@@ -1215,6 +1215,48 @@ tbody td {
   box-shadow: var(--shadow-sm);
 }
 
+/* Avvisi & Scadenze card */
+.notices-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.notice-box {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 15px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.notice-box.highlight-deadline {
+  background: var(--primary-soft);
+  border-color: rgba(139, 30, 47, 0.22);
+  color: var(--text);
+}
+
+.notice-box-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+  margin: 0 0 6px;
+}
+
+.notice-box a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.notice-box a:hover {
+  text-decoration: underline;
+}
+
 .hidden {
   display: none !important;
 }
