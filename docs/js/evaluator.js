@@ -107,13 +107,23 @@
     };
   }
 
+  function getCertValidity(cert) {
+    if (cert && cert.validity) return cert.validity;
+    if (cert && cert.validUnder2Years === false) return '2_to_5y';
+    return 'under_2y';
+  }
+
   function checkCertAgainstRule(cert, rule) {
     if (!cert || cert.lang !== rule.lingua) {
       return { ok: false, applicable: false, reason: '' };
     }
 
-    if (rule.validita_max_anni === 2 && cert.validUnder2Years === false) {
-      return { ok: false, applicable: true, reason: 'Certificato > 2 anni (richiesti <= 2 anni)' };
+    const val = getCertValidity(cert);
+    if (val === 'over_5y') {
+      return { ok: false, applicable: true, reason: 'Certificato > 5 anni (scaduto al 30/06/2027)' };
+    }
+    if (rule.validita_max_anni === 2 && val !== 'under_2y') {
+      return { ok: false, applicable: true, reason: 'Certificato > 2 anni (la sede partner richiede <= 2 anni)' };
     }
     if (rule.online_ammesso === 'NO' && cert.isOnlineTest === true) {
       return { ok: false, applicable: true, reason: 'Modalità online/Home Edition non ammessa' };
@@ -338,9 +348,15 @@
 
   function computeLanguageScore(dest, rules, profile, bandiRegole, bolliniEntry) {
     const bandoKey = dest.programma_db;
+    const destAcceptsDet = rules.some(r => r.tipo_certificato === 'DET');
 
-    // Solo certificati posseduti o entro la domanda danno punteggio in graduatoria UNIPD
-    const appCerts = getCertificationsList(profile).filter(c => c.timing !== 'before_departure');
+    // Solo certificati posseduti/entro domanda, non scaduti (>5 anni) e accettati dalla sede (es. DET solo dove previsto)
+    const appCerts = getCertificationsList(profile).filter(c => {
+      if (c.timing === 'before_departure') return false;
+      if (getCertValidity(c) === 'over_5y') return false;
+      if (c.type === 'DET' && !destAcceptsDet) return false;
+      return true;
+    });
 
     const enCerts = appCerts.filter(c => c.lang === 'EN');
     let bestEnCefr = 'Nessuno';
@@ -482,6 +498,21 @@
       };
     }
 
+    if (
+      profile &&
+      profile.activityMode === 'EXAMS' &&
+      (dest.n_accordo === '2260' || (dest.note_esami || '').toLowerCase().includes('only thesis'))
+    ) {
+      return {
+        stato: 'NO',
+        motivo: 'Accordo solo tesi (hai selezionato solo esami/corsi)',
+        ruleResults,
+        ...langScore,
+        accessibilita: 'Non idonea',
+        boostedByBonus: false
+      };
+    }
+
     const groups = new Map();
     for (const rr of ruleResults) {
       const g = rr.rule.gruppo_req || 1;
@@ -602,6 +633,7 @@
     return WHATIF_SCENARIOS.map(sc => {
       const simProfile = {
         curriculum: currentProfile.curriculum,
+        activityMode: currentProfile.activityMode,
         certifications: [...baseCerts, sc.cert]
       };
       const unlocked = [];

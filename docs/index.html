@@ -107,13 +107,22 @@
 
       <div class="profile-body-stack" id="profile-body">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
-          <div class="field" style="min-width:290px;max-width:440px;">
-            <label for="user-curriculum">Curriculum LM Mathematical Engineering (IN2939)</label>
-            <select id="user-curriculum">
-              <option value="ALL">Non specificato (mostra tutti i flussi)</option>
-              <option value="FE">Financial Engineering</option>
-              <option value="MMES">Mathematical Modelling for Engineering and Science</option>
-            </select>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;flex:1;">
+            <div class="field" style="min-width:250px;flex:1;max-width:380px;">
+              <label for="user-curriculum">Curriculum LM Mathematical Engineering (IN2939)</label>
+              <select id="user-curriculum">
+                <option value="ALL">Non specificato (mostra tutti i flussi)</option>
+                <option value="FE">Financial Engineering</option>
+                <option value="MMES">Mathematical Modelling for Engineering and Science</option>
+              </select>
+            </div>
+            <div class="field" style="min-width:220px;flex:1;max-width:340px;">
+              <label for="user-activity">Attività prevista in mobilità</label>
+              <select id="user-activity">
+                <option value="ALL">Esami e/o Tesi (mostra tutte)</option>
+                <option value="EXAMS">Solo esami / Corsi (escludi accordi Solo Tesi)</option>
+              </select>
+            </div>
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="btn-add-cert">+ Aggiungi certificazione</button>
         </div>

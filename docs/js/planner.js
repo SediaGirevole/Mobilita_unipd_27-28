@@ -95,25 +95,20 @@
     const plan = {
       Ulisse: pickForBando(byBando.Ulisse, 2, true),
       Erasmus_Ingegneria: pickForBando(byBando.Erasmus_Ingegneria, 2, false),
-      Erasmus_Ateneo: [],
+      Erasmus_Ateneo: pickForBando(byBando.Erasmus_Ateneo, 2, false),
       Erasmus_KA171: pickForBando(byBando.Erasmus_KA171, 1, false)
     };
 
     // Prevalenza Ateneo -> Scuola:
-    // Non abbinare in Ateneo una meta di Tier inferiore rispetto alle mete proposte in Ingegneria
+    // Riempiamo sempre tutte le candidature disponibili per massimizzare la probabilità di partenza,
+    // avvisando esplicitamente se Ateneo ha scelte di Tier inferiore rispetto a Ingegneria.
     const bestIngRank = plan.Erasmus_Ingegneria.length > 0
       ? Math.min(...plan.Erasmus_Ingegneria.map(c => c.tierRank))
       : 99;
 
-    const ateneoCompatible = byBando.Erasmus_Ateneo.filter(c => c.tierRank <= bestIngRank);
-    plan.Erasmus_Ateneo = pickForBando(ateneoCompatible, 2, false);
-
-    // Se Ateneo non aveva mete <= bestIngRank, ma ha mete valide, le segnaliamo comunque?
-    // Le specifiche dicono: "non abbina in Ateneo una meta di Tier inferiore rispetto alle mete proposte in Ingegneria
-    // (oppure avvisa esplicitamente di non accettare Ateneo in caso di doppia vittoria)."
     let ateneoSkippedWarning = null;
-    if (plan.Erasmus_Ateneo.length === 0 && byBando.Erasmus_Ateneo.length > 0 && bestIngRank < 99) {
-      ateneoSkippedWarning = `Prevalenza Ateneo → Scuola: le sedi idonee in Ateneo hanno Tier inferiore rispetto alla 1ª scelta di Ingegneria (${plan.Erasmus_Ingegneria[0].userTier}). Per evitare che Ateneo prevalga d'ufficio su Ingegneria, il motore non le ha abbinate automaticamente.`;
+    if (bestIngRank < 99 && plan.Erasmus_Ateneo.some(c => c.tierRank > bestIngRank)) {
+      ateneoSkippedWarning = `Prevalenza Ateneo → Scuola: alcune scelte in Ateneo hanno Tier inferiore rispetto alla 1ª scelta di Ingegneria (${plan.Erasmus_Ingegneria[0].userTier}). Le includiamo per sfruttare tutte le candidature disponibili: in caso di doppia vincita, ricorda di NON accettare Ateneo (altrimenti prevale d'ufficio su Ingegneria).`;
     }
 
     // Controllo Vincolo Paracadute (almeno 1 scelta con accessibilità Alta)
@@ -133,14 +128,11 @@
       const altaPool = candidates.filter(c => c.eval.accessibilita === 'Alta');
       if (altaPool.length > 0) {
         let injected = false;
-        // Prova prima a inserirla come 2a scelta in Ingegneria, poi Ulisse, poi Ateneo (rispettando prevalenza)
-        const tryInject = (bandoKey, maxSlots, uniqueCode, checkPrevalenza) => {
+        const tryInject = (bandoKey, maxSlots, uniqueCode) => {
           if (injected) return;
           const pool = altaPool.filter(c => {
             if (c.dest.programma_db !== bandoKey) return false;
-            if (checkPrevalenza && c.tierRank > bestIngRank) return false;
             if (uniqueCode && plan[bandoKey].some(p => p.dest.codice_sede === c.dest.codice_sede && p.dest.portale_idx !== c.dest.portale_idx)) {
-              // ok se sostituisce la 2a scelta, ma non deve duplicare la 1a scelta
               if (plan[bandoKey][0] && plan[bandoKey][0].dest.codice_sede === c.dest.codice_sede) return false;
             }
             return true;
@@ -155,9 +147,9 @@
           injected = true;
         };
 
-        tryInject('Erasmus_Ingegneria', 2, false, false);
-        tryInject('Ulisse', 2, true, false);
-        tryInject('Erasmus_Ateneo', 2, false, true);
+        tryInject('Erasmus_Ingegneria', 2, false);
+        tryInject('Ulisse', 2, true);
+        tryInject('Erasmus_Ateneo', 2, false);
 
         hasAlta = allPicked().some(c => c.eval.accessibilita === 'Alta');
         if (injected) {

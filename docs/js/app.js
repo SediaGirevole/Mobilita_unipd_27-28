@@ -101,7 +101,7 @@
       lang,
       type,
       timing: 'by_deadline',
-      validUnder2Years: true,
+      validity: 'under_2y',
       isOnlineTest: false,
       ...(CERT_DEFAULTS[type] || {}),
       ...(overrides || {})
@@ -111,7 +111,8 @@
   function defaultProfile() {
     return {
       curriculum: 'ALL',
-      certifications: [makeCert({ lang: 'EN', type: 'CLA_TAL', cefr: 'B2', timing: 'by_deadline' })]
+      activityMode: 'ALL',
+      certifications: [makeCert({ lang: 'EN', type: 'CLA_TAL', cefr: 'B2', timing: 'by_deadline', validity: 'under_2y' })]
     };
   }
 
@@ -122,9 +123,11 @@
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.certifications)) {
           parsed.curriculum = parsed.curriculum || 'ALL';
+          parsed.activityMode = parsed.activityMode || 'ALL';
           parsed.certifications = parsed.certifications.map(c => ({
             ...c,
-            timing: c.timing === 'before_departure' ? 'before_departure' : 'by_deadline'
+            timing: c.timing === 'before_departure' ? 'before_departure' : 'by_deadline',
+            validity: c.validity || (c.validUnder2Years === false ? '2_to_5y' : 'under_2y')
           }));
           return parsed;
         }
@@ -238,6 +241,8 @@
   function renderProfileSummaryPills() {
     const currEl = document.getElementById('user-curriculum');
     if (currEl) currEl.value = state.profile.curriculum || 'ALL';
+    const actEl = document.getElementById('user-activity');
+    if (actEl) actEl.value = state.profile.activityMode || 'ALL';
 
     const certs = state.profile.certifications || [];
     const pills = [];
@@ -366,11 +371,15 @@
           </div>
 
           <div class="cert-row-flags">
-            <label class="checkbox-label">
-              <input type="checkbox" data-cert-field="validUnder2Years" data-cert-idx="${idx}" ${c.validUnder2Years !== false ? 'checked' : ''}>
-              Conseguito da &le; 2 anni
-            </label>
-            <label class="checkbox-label">
+            <div class="field" style="min-width:240px;max-width:340px;">
+              <label>Validità certificato</label>
+              <select data-cert-field="validity" data-cert-idx="${idx}">
+                <option value="under_2y" ${(c.validity || 'under_2y') === 'under_2y' ? 'selected' : ''}>Meno di 2 anni (valido ovunque)</option>
+                <option value="2_to_5y" ${c.validity === '2_to_5y' ? 'selected' : ''}>Tra 2 e 5 anni (valido Ateneo/Ing. al 30/06/2027, no partner 2 anni)</option>
+                <option value="over_5y" ${c.validity === 'over_5y' ? 'selected' : ''}>Oltre 5 anni (scaduto al 30/06/2027)</option>
+              </select>
+            </div>
+            <label class="checkbox-label" style="margin-top:16px;">
               <input type="checkbox" data-cert-field="isOnlineTest" data-cert-idx="${idx}" ${c.isOnlineTest ? 'checked' : ''}>
               Modalità Online / Home Edition
             </label>
@@ -885,16 +894,21 @@
         leg.classList.contains('hidden') ? 'Mostra legenda' : 'Nascondi legenda';
     });
 
-    // Curriculum selector
+    // Curriculum & activity selectors
     document.getElementById('user-curriculum').addEventListener('change', e => {
       state.profile.curriculum = e.target.value;
+      saveProfile();
+      renderAll();
+    });
+    document.getElementById('user-activity').addEventListener('change', e => {
+      state.profile.activityMode = e.target.value;
       saveProfile();
       renderAll();
     });
 
     // Add certification
     document.getElementById('btn-add-cert').addEventListener('click', () => {
-      state.profile.certifications.push(makeCert({ lang: 'EN', type: 'IELTS_ACADEMIC', timing: 'by_deadline' }));
+      state.profile.certifications.push(makeCert({ lang: 'EN', type: 'IELTS_ACADEMIC', timing: 'by_deadline', validity: 'under_2y' }));
       saveProfile();
       renderCertificationsList();
       renderAll();
@@ -909,7 +923,7 @@
       const cert = state.profile.certifications[Number(idx)];
       if (!cert) return;
 
-      if (field === 'validUnder2Years' || field === 'isOnlineTest') {
+      if (field === 'isOnlineTest') {
         cert[field] = e.target.checked;
       } else if (field === 'lang') {
         const newLang = e.target.value;
