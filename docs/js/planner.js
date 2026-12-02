@@ -11,13 +11,11 @@
     'Tier 1': 1,
     'Tier 2': 2,
     'Tier 3': 3,
-    'Backup': 4,
-    'Non valutata': 5,
-    'Esclusa': 99
+    'Non valutata': 4
   };
 
   function getTierRank(tier) {
-    return TIER_RANK[tier] || 5;
+    return TIER_RANK[tier] || 4;
   }
 
   function compareCandidates(a, b) {

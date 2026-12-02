@@ -2,12 +2,12 @@
   'use strict';
 
   const STORAGE_KEYS = {
-    PROFILE: 'unipd_in2939_profile_v1',
-    TIERS: 'unipd_in2939_tiers_v1',
-    OPTS: 'unipd_in2939_opts_v1'
+    PROFILE: 'unipd_in2939_profile_v2',
+    TIERS: 'unipd_in2939_tiers_v2',
+    OPTS: 'unipd_in2939_opts_v2'
   };
 
-  const TIER_OPTIONS = ['Tier 1', 'Tier 2', 'Tier 3', 'Backup', 'Non valutata', 'Esclusa'];
+  const TIER_OPTIONS = ['Tier 1', 'Tier 2', 'Tier 3', 'Non valutata'];
 
   const BANDO_LABELS = {
     Ulisse: 'Bando Ulisse',
@@ -16,42 +16,79 @@
     Erasmus_KA171: 'Erasmus+ KA171'
   };
 
+  const TIMING_LABELS = {
+    owned: 'Già posseduta',
+    by_deadline: 'Entro la domanda',
+    before_departure: 'Dopo (prima partenza)'
+  };
+
+  const LANG_TYPES = {
+    EN: [
+      { value: 'CLA_TAL', label: 'CLA / TAL UNIPD' },
+      { value: 'IELTS_ACADEMIC', label: 'IELTS Academic' },
+      { value: 'TOEFL_IBT', label: 'TOEFL iBT (0-120)' },
+      { value: 'TOEFL_2026', label: 'TOEFL 2026 (1-6)' },
+      { value: 'DET', label: 'Duolingo English Test (DET)' },
+      { value: 'CAMBRIDGE', label: 'Cambridge (FCE / CAE / CPE)' },
+      { value: 'PTE_ACADEMIC', label: 'PTE Academic' }
+    ],
+    FR: [{ value: 'CEFR_UNIPD', label: 'CEFR / CLA Francese' }],
+    DE: [{ value: 'CEFR_UNIPD', label: 'CEFR / CLA Tedesco' }],
+    ES: [{ value: 'CEFR_UNIPD', label: 'CEFR / CLA Spagnolo' }],
+    PT: [{ value: 'CEFR_UNIPD', label: 'CEFR / CLA Portoghese' }],
+    JP: [{ value: 'JLPT', label: 'JLPT (Giapponese)' }],
+    KR: [
+      { value: 'TOPIK', label: 'TOPIK (Coreano)' },
+      { value: 'KLAT', label: 'KLAT (Coreano)' },
+      { value: 'PROF_REPORT', label: 'Prof. Assessment Report' }
+    ],
+    ZH: [{ value: 'HSK', label: 'HSK (Cinese)' }]
+  };
+
   const CERT_DEFAULTS = {
-    NONE: {},
     CLA_TAL: { cefr: 'B2' },
     IELTS_ACADEMIC: { overall: 7.0, reading: 6.5, listening: 6.5, writing: 6.5, speaking: 6.5 },
     TOEFL_IBT: { overall: 95, reading: 22, listening: 22, writing: 22, speaking: 22 },
     TOEFL_2026: { overall: 4.5, reading: 4.5, listening: 4.5, writing: 4.5, speaking: 4.5 },
     DET: { overall: 125, minSection: 120 },
     CAMBRIDGE: { overall: 180, minSection: 169 },
-    PTE_ACADEMIC: { overall: 65, minSection: 60 }
+    PTE_ACADEMIC: { overall: 65, minSection: 60 },
+    CEFR_UNIPD: { cefr: 'B1' },
+    JLPT: { cefr: 'N2' },
+    TOPIK: { overall: 4 },
+    KLAT: { overall: 4 },
+    HSK: { overall: 6 },
+    PROF_REPORT: { overall: 4 }
   };
 
-  const state = {
-    dests: [],
-    reqs: [],
-    bandiRegole: null,
-    profile: loadProfile(),
-    tiers: {},
-    opts: loadOpts(),
-    evalMap: new Map(),
-    sort: { key: 'tier', dir: 'asc' },
-    activeTab: 'explorer'
-  };
+  function makeCert(overrides) {
+    const lang = (overrides && overrides.lang) || 'EN';
+    const type = (overrides && overrides.type) || LANG_TYPES[lang][0].value;
+    return {
+      id: 'c_' + Math.random().toString(36).slice(2, 9),
+      lang,
+      type,
+      timing: 'owned',
+      validUnder2Years: true,
+      isOnlineTest: false,
+      ...(CERT_DEFAULTS[type] || {}),
+      ...(overrides || {})
+    };
+  }
 
   function defaultProfile() {
     return {
-      english: { type: 'CLA_TAL', cefr: 'B2' },
-      secondLangs: { FR: 'Nessuno', DE: 'Nessuno', ES: 'Nessuno', PT: 'Nessuno', JP: 'Nessuno', KR: 'Nessuno', ZH: 'Nessuno' },
-      validUnder2Years: true,
-      isOnlineTest: false
+      certifications: [makeCert({ lang: 'EN', type: 'CLA_TAL', cefr: 'B2', timing: 'owned' })]
     };
   }
 
   function loadProfile() {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.PROFILE);
-      if (raw) return { ...defaultProfile(), ...JSON.parse(raw) };
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.certifications)) return parsed;
+      }
     } catch (_) {}
     return defaultProfile();
   }
@@ -82,13 +119,20 @@
     } catch (_) {}
   }
 
+  function buildEmptyTiers(dests) {
+    const map = {};
+    dests.forEach(d => {
+      map[d.portale_idx] = 'Non valutata';
+    });
+    return map;
+  }
+
   function buildPresetTiers(dests) {
     const map = {};
     dests.forEach(d => {
       if (d.tier === 'TIER 1') map[d.portale_idx] = 'Tier 1';
       else if (d.tier === 'TIER 2') map[d.portale_idx] = 'Tier 2';
       else if (d.tier === 'TIER 3') map[d.portale_idx] = 'Tier 3';
-      else if (d.tier === 'ESCLUSA') map[d.portale_idx] = 'Esclusa';
       else map[d.portale_idx] = 'Non valutata';
     });
     return map;
@@ -100,11 +144,17 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
-          return parsed;
+          const sanitized = {};
+          dests.forEach(d => {
+            const val = parsed[d.portale_idx];
+            sanitized[d.portale_idx] = TIER_OPTIONS.includes(val) ? val : 'Non valutata';
+          });
+          return sanitized;
         }
       }
     } catch (_) {}
-    return buildPresetTiers(dests);
+    // Prima apertura: tutte le sedi in "Non valutata"
+    return buildEmptyTiers(dests);
   }
 
   function saveTiers() {
@@ -112,6 +162,19 @@
       localStorage.setItem(STORAGE_KEYS.TIERS, JSON.stringify(state.tiers));
     } catch (_) {}
   }
+
+  const state = {
+    dests: [],
+    reqs: [],
+    bandiRegole: null,
+    profile: loadProfile(),
+    tiers: {},
+    opts: loadOpts(),
+    evalMap: new Map(),
+    sort: { key: 'tier', dir: 'asc' },
+    activeTab: 'explorer',
+    draggedId: null
+  };
 
   function escapeHtml(str) {
     if (str == null) return '';
@@ -130,77 +193,143 @@
     });
   }
 
-  function syncProfileUI() {
-    const en = state.profile.english || { type: 'NONE' };
-    document.getElementById('en-type').value = en.type || 'NONE';
-
-    const wrapCefr = document.getElementById('wrap-en-cefr');
-    const wrap4 = document.getElementById('wrap-en-4skills');
-    const wrapMin = document.getElementById('wrap-en-minsec');
-
-    wrapCefr.classList.add('hidden');
-    wrap4.classList.add('hidden');
-    wrapMin.classList.add('hidden');
-
-    if (en.type === 'CLA_TAL') {
-      wrapCefr.classList.remove('hidden');
-      document.getElementById('en-cefr').value = en.cefr || 'B2';
-    } else if (en.type === 'IELTS_ACADEMIC' || en.type === 'TOEFL_IBT' || en.type === 'TOEFL_2026') {
-      wrap4.classList.remove('hidden');
-      const step = en.type === 'TOEFL_IBT' ? '1' : '0.5';
-      ['en-overall', 'en-reading', 'en-listening', 'en-writing', 'en-speaking'].forEach(id => {
-        document.getElementById(id).step = step;
-      });
-      document.getElementById('en-overall').value = en.overall ?? '';
-      document.getElementById('en-reading').value = en.reading ?? '';
-      document.getElementById('en-listening').value = en.listening ?? '';
-      document.getElementById('en-writing').value = en.writing ?? '';
-      document.getElementById('en-speaking').value = en.speaking ?? '';
-    } else if (en.type === 'DET' || en.type === 'CAMBRIDGE' || en.type === 'PTE_ACADEMIC') {
-      wrapMin.classList.remove('hidden');
-      document.getElementById('en-overall-min').value = en.overall ?? '';
-      document.getElementById('en-min-section').value = en.minSection ?? '';
+  function renderProfileSummaryPills() {
+    const certs = state.profile.certifications || [];
+    if (certs.length === 0) {
+      document.getElementById('profile-summary-pills').innerHTML =
+        '<span class="summary-pill">Nessuna certificazione inserita</span>';
+      return;
     }
 
-    document.getElementById('opt-valid-2y').checked = state.profile.validUnder2Years !== false;
-    document.getElementById('opt-online-test').checked = Boolean(state.profile.isOnlineTest);
-
-    ['FR', 'DE', 'ES', 'PT', 'JP', 'KR', 'ZH'].forEach(lang => {
-      const el = document.getElementById(`lang-${lang}`);
-      if (el) el.value = (state.profile.secondLangs && state.profile.secondLangs[lang]) || 'Nessuno';
+    const pills = certs.map(c => {
+      let desc = '';
+      if (c.type === 'CLA_TAL' || c.type === 'CEFR_UNIPD' || c.type === 'JLPT') {
+        desc = `${c.lang} ${c.cefr}`;
+      } else if (c.type === 'IELTS_ACADEMIC' || c.type === 'TOEFL_IBT' || c.type === 'TOEFL_2026') {
+        const minS = Math.min(c.reading || 0, c.listening || 0, c.writing || 0, c.speaking || 0);
+        desc = `${c.type.replace('_', ' ')} ${c.overall} (min ${minS})`;
+      } else if (c.type === 'DET' || c.type === 'CAMBRIDGE' || c.type === 'PTE_ACADEMIC') {
+        desc = `${c.type} ${c.overall} (min ${c.minSection})`;
+      } else {
+        desc = `${c.lang} ${c.type} ${c.overall || ''}`;
+      }
+      const timingTag = c.timing === 'owned' ? '' : (c.timing === 'by_deadline' ? ' · entro domanda' : ' · prima partenza');
+      return `<span class="summary-pill highlight">${escapeHtml(desc + timingTag)}</span>`;
     });
 
-    renderProfileSummaryPills();
+    document.getElementById('profile-summary-pills').innerHTML = pills.join('');
   }
 
-  function renderProfileSummaryPills() {
-    const pills = [];
-    const en = state.profile.english || { type: 'NONE' };
-    if (en.type === 'NONE') {
-      pills.push('<span class="summary-pill">Inglese: Nessuno</span>');
-    } else if (en.type === 'CLA_TAL') {
-      pills.push(`<span class="summary-pill highlight">Inglese: CLA/TAL ${escapeHtml(en.cefr)}</span>`);
-    } else if (en.type === 'IELTS_ACADEMIC' || en.type === 'TOEFL_IBT' || en.type === 'TOEFL_2026') {
-      const minSkill = Math.min(en.reading || 0, en.listening || 0, en.writing || 0, en.speaking || 0);
-      const cefr = window.UnipdEvaluator.mapEnglishCertToCefr(en);
-      pills.push(`<span class="summary-pill highlight">${escapeHtml(en.type.replace('_', ' '))}: ${en.overall} (min ${minSkill}) &rarr; ${cefr}</span>`);
-    } else {
-      const cefr = window.UnipdEvaluator.mapEnglishCertToCefr(en);
-      pills.push(`<span class="summary-pill highlight">${escapeHtml(en.type)}: ${en.overall} (min ${en.minSection}) &rarr; ${cefr}</span>`);
+  function renderCertificationsList() {
+    const container = document.getElementById('cert-list');
+    const certs = state.profile.certifications || [];
+
+    if (certs.length === 0) {
+      container.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:10px 0;">Nessuna certificazione inserita. Clicca su "+ Aggiungi certificazione" per iniziare.</div>';
+      renderProfileSummaryPills();
+      return;
     }
 
-    const secs = Object.entries(state.profile.secondLangs || {}).filter(([, v]) => v && v !== 'Nessuno');
-    if (secs.length > 0) {
-      pills.push(`<span class="summary-pill">${secs.map(([k, v]) => `${k} ${escapeHtml(v)}`).join(' · ')}</span>`);
-    }
-    if (state.profile.isOnlineTest) {
-      pills.push('<span class="summary-pill">Modalità Online</span>');
-    }
-    if (!state.profile.validUnder2Years) {
-      pills.push('<span class="summary-pill">&gt; 2 anni</span>');
-    }
+    container.innerHTML = certs.map((c, idx) => {
+      const typeOptions = LANG_TYPES[c.lang] || LANG_TYPES.EN;
+      let scoresHtml = '';
 
-    document.getElementById('profile-summary-pills').innerHTML = pills.join('');
+      if (c.type === 'CLA_TAL' || c.type === 'CEFR_UNIPD') {
+        scoresHtml = `
+          <div class="field" style="max-width:160px;">
+            <label>Livello CEFR</label>
+            <select data-cert-field="cefr" data-cert-idx="${idx}">
+              ${['B1', 'B2', 'C1', 'C2'].map(l => `<option value="${l}" ${c.cefr === l ? 'selected' : ''}>${l}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      } else if (c.type === 'JLPT') {
+        scoresHtml = `
+          <div class="field" style="max-width:160px;">
+            <label>Livello JLPT</label>
+            <select data-cert-field="cefr" data-cert-idx="${idx}">
+              ${['N2', 'N1'].map(l => `<option value="${l}" ${c.cefr === l ? 'selected' : ''}>JLPT ${l}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      } else if (c.type === 'IELTS_ACADEMIC' || c.type === 'TOEFL_IBT' || c.type === 'TOEFL_2026') {
+        const step = c.type === 'TOEFL_IBT' ? '1' : '0.5';
+        scoresHtml = `
+          <div class="field"><label>Overall</label><input type="number" step="${step}" value="${c.overall ?? ''}" data-cert-field="overall" data-cert-idx="${idx}"></div>
+          <div class="field"><label>Reading</label><input type="number" step="${step}" value="${c.reading ?? ''}" data-cert-field="reading" data-cert-idx="${idx}"></div>
+          <div class="field"><label>Listening</label><input type="number" step="${step}" value="${c.listening ?? ''}" data-cert-field="listening" data-cert-idx="${idx}"></div>
+          <div class="field"><label>Writing</label><input type="number" step="${step}" value="${c.writing ?? ''}" data-cert-field="writing" data-cert-idx="${idx}"></div>
+          <div class="field"><label>Speaking</label><input type="number" step="${step}" value="${c.speaking ?? ''}" data-cert-field="speaking" data-cert-idx="${idx}"></div>
+        `;
+      } else if (c.type === 'DET' || c.type === 'CAMBRIDGE' || c.type === 'PTE_ACADEMIC') {
+        scoresHtml = `
+          <div class="field"><label>Overall</label><input type="number" step="1" value="${c.overall ?? ''}" data-cert-field="overall" data-cert-idx="${idx}"></div>
+          <div class="field"><label>Min sezione</label><input type="number" step="1" value="${c.minSection ?? ''}" data-cert-field="minSection" data-cert-idx="${idx}"></div>
+        `;
+      } else if (c.type === 'TOPIK' || c.type === 'KLAT' || c.type === 'HSK') {
+        scoresHtml = `
+          <div class="field" style="max-width:160px;">
+            <label>Livello (numero)</label>
+            <input type="number" step="1" min="1" max="6" value="${c.overall ?? 4}" data-cert-field="overall" data-cert-idx="${idx}">
+          </div>
+        `;
+      }
+
+      return `
+        <div class="cert-row">
+          <div class="cert-row-top">
+            <div class="field">
+              <label>Lingua</label>
+              <select data-cert-field="lang" data-cert-idx="${idx}">
+                <option value="EN" ${c.lang === 'EN' ? 'selected' : ''}>Inglese (EN)</option>
+                <option value="FR" ${c.lang === 'FR' ? 'selected' : ''}>Francese (FR)</option>
+                <option value="DE" ${c.lang === 'DE' ? 'selected' : ''}>Tedesco (DE)</option>
+                <option value="ES" ${c.lang === 'ES' ? 'selected' : ''}>Spagnolo (ES)</option>
+                <option value="PT" ${c.lang === 'PT' ? 'selected' : ''}>Portoghese (PT)</option>
+                <option value="JP" ${c.lang === 'JP' ? 'selected' : ''}>Giapponese (JP)</option>
+                <option value="KR" ${c.lang === 'KR' ? 'selected' : ''}>Coreano (KR)</option>
+                <option value="ZH" ${c.lang === 'ZH' ? 'selected' : ''}>Cinese (ZH)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Certificato</label>
+              <select data-cert-field="type" data-cert-idx="${idx}">
+                ${typeOptions.map(o => `<option value="${o.value}" ${c.type === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Tempistica</label>
+              <select data-cert-field="timing" data-cert-idx="${idx}">
+                <option value="owned" ${c.timing === 'owned' ? 'selected' : ''}>Già posseduta</option>
+                <option value="by_deadline" ${c.timing === 'by_deadline' ? 'selected' : ''}>Entro la domanda</option>
+                <option value="before_departure" ${c.timing === 'before_departure' ? 'selected' : ''}>Dopo (prima della partenza)</option>
+              </select>
+            </div>
+
+            <button type="button" class="btn btn-sm" data-remove-cert="${idx}" title="Rimuovi certificazione">Rimuovi</button>
+          </div>
+
+          <div class="cert-row-scores">
+            ${scoresHtml}
+          </div>
+
+          <div class="cert-row-flags">
+            <label class="checkbox-label">
+              <input type="checkbox" data-cert-field="validUnder2Years" data-cert-idx="${idx}" ${c.validUnder2Years !== false ? 'checked' : ''}>
+              Conseguito da &le; 2 anni
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" data-cert-field="isOnlineTest" data-cert-idx="${idx}" ${c.isOnlineTest ? 'checked' : ''}>
+              Modalità Online / Home Edition
+            </label>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    renderProfileSummaryPills();
   }
 
   function renderBadges() {
@@ -380,47 +509,73 @@
     }).join('');
   }
 
+  function renderTierCard(d, currentTier) {
+    const ev = state.evalMap.get(d.portale_idx);
+    const r27 = d.r_2728_proiettato != null ? `${d.r_2728_proiettato}x` : 'N/D';
+    return `
+      <div class="tier-card" draggable="true" data-drag-id="${d.portale_idx}">
+        <div class="tier-item-top">
+          <div>
+            <div class="dest-name" data-detail="${d.portale_idx}" style="font-size:13px;">${escapeHtml(d.nome)}</div>
+            <div class="dest-meta">${escapeHtml(d.paese)} · ${escapeHtml(BANDO_LABELS[d.programma_db] || d.programma_db)} · R27: <span class="mono">${r27}</span></div>
+          </div>
+          <div style="display:flex;gap:4px;align-items:center;">
+            ${statoBadgeHtml(ev.stato)}
+            ${accessBadgeHtml(ev.accessibilita)}
+          </div>
+        </div>
+        <div class="tier-item-bottom">
+          <div class="dest-meta mono" style="margin:0;">Posti: ${d.posti_lm_2728 ?? '-'} · Gap: ${ev.gap_linguistico} pt</div>
+          <div class="tier-quick-actions">
+            <button type="button" class="tier-quick-btn ${currentTier === 'Tier 1' ? 'active-tier' : ''}" data-set-tier="Tier 1" data-id="${d.portale_idx}" title="Sposta in Tier 1">T1</button>
+            <button type="button" class="tier-quick-btn ${currentTier === 'Tier 2' ? 'active-tier' : ''}" data-set-tier="Tier 2" data-id="${d.portale_idx}" title="Sposta in Tier 2">T2</button>
+            <button type="button" class="tier-quick-btn ${currentTier === 'Tier 3' ? 'active-tier' : ''}" data-set-tier="Tier 3" data-id="${d.portale_idx}" title="Sposta in Tier 3">T3</button>
+            ${currentTier !== 'Non valutata' ? `<button type="button" class="tier-quick-btn" data-set-tier="Non valutata" data-id="${d.portale_idx}" title="Riporta in Non valutata">&times;</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderTierList() {
     document.getElementById('opt-allow-unrated').checked = state.opts.allowUnratedAsParachute;
 
-    const board = document.getElementById('tier-board');
-    board.innerHTML = TIER_OPTIONS.map(tierName => {
-      const items = state.dests
-        .filter(d => (state.tiers[d.portale_idx] || 'Non valutata') === tierName)
-        .sort((a, b) => (a.rank_preferenza || 999) - (b.rank_preferenza || 999));
+    const q = (document.getElementById('tier-search').value || '').trim().toLowerCase();
+    const bandoFilter = document.getElementById('tier-bando-filter').value;
 
-      return `
-        <div class="tier-column">
-          <div class="tier-col-header">
-            <span>${escapeHtml(tierName)}</span>
-            <span class="tab-count">${items.length}</span>
-          </div>
-          <div class="tier-col-body">
-            ${items.length === 0 ? '<div style="font-size:12px;color:var(--muted);padding:8px;">Nessuna destinazione</div>' : items.map(d => {
-              const ev = state.evalMap.get(d.portale_idx);
-              const r27 = d.r_2728_proiettato != null ? `${d.r_2728_proiettato}x` : 'N/D';
-              return `
-                <div class="tier-item">
-                  <div class="tier-item-top">
-                    <div>
-                      <div class="dest-name" data-detail="${d.portale_idx}" style="font-size:13px;">${escapeHtml(d.nome)}</div>
-                      <div class="dest-meta">${escapeHtml(BANDO_LABELS[d.programma_db] || d.programma_db)} · R27: <span class="mono">${r27}</span></div>
-                    </div>
-                    ${statoBadgeHtml(ev.stato)}
-                  </div>
-                  <div class="tier-item-bottom">
-                    ${accessBadgeHtml(ev.accessibilita)}
-                    <select class="tier-select" data-tier-id="${d.portale_idx}">
-                      ${TIER_OPTIONS.map(t => `<option value="${t}" ${t === tierName ? 'selected' : ''}>${t}</option>`).join('')}
-                    </select>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `;
-    }).join('');
+    const unratedAll = state.dests.filter(d => (state.tiers[d.portale_idx] || 'Non valutata') === 'Non valutata');
+    const unratedFiltered = unratedAll.filter(d => {
+      if (bandoFilter !== 'ALL' && d.programma_db !== bandoFilter) return false;
+      if (q && !`${d.nome} ${d.paese} ${d.codice_sede}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const t1 = state.dests.filter(d => state.tiers[d.portale_idx] === 'Tier 1');
+    const t2 = state.dests.filter(d => state.tiers[d.portale_idx] === 'Tier 2');
+    const t3 = state.dests.filter(d => state.tiers[d.portale_idx] === 'Tier 3');
+
+    document.getElementById('count-unrated').textContent = `${unratedFiltered.length}/${unratedAll.length}`;
+    document.getElementById('count-t1').textContent = t1.length;
+    document.getElementById('count-t2').textContent = t2.length;
+    document.getElementById('count-t3').textContent = t3.length;
+
+    const emptyMsg = msg => `<div style="font-size:12px;color:var(--muted);padding:12px;text-align:center;">${msg}</div>`;
+
+    document.getElementById('list-unrated').innerHTML = unratedFiltered.length > 0
+      ? unratedFiltered.map(d => renderTierCard(d, 'Non valutata')).join('')
+      : emptyMsg('Nessuna sede non valutata corrispondente al filtro.');
+
+    document.getElementById('list-t1').innerHTML = t1.length > 0
+      ? t1.map(d => renderTierCard(d, 'Tier 1')).join('')
+      : emptyMsg('Trascina qui le sedi di Tier 1 o clicca T1.');
+
+    document.getElementById('list-t2').innerHTML = t2.length > 0
+      ? t2.map(d => renderTierCard(d, 'Tier 2')).join('')
+      : emptyMsg('Trascina qui le sedi di Tier 2 o clicca T2.');
+
+    document.getElementById('list-t3').innerHTML = t3.length > 0
+      ? t3.map(d => renderTierCard(d, 'Tier 3')).join('')
+      : emptyMsg('Trascina qui le sedi di Tier 3 o clicca T3.');
   }
 
   function renderPlanner() {
@@ -579,61 +734,82 @@
         body.classList.contains('collapsed') ? 'Modifica certificati' : 'Nascondi pannello';
     });
 
-    // English cert type change
-    document.getElementById('en-type').addEventListener('change', e => {
-      const t = e.target.value;
-      state.profile.english = { type: t, ...(CERT_DEFAULTS[t] || {}) };
+    // Toggle legend
+    document.getElementById('btn-toggle-legend').addEventListener('click', () => {
+      const leg = document.getElementById('explorer-legend');
+      leg.classList.toggle('hidden');
+      document.getElementById('btn-toggle-legend').textContent =
+        leg.classList.contains('hidden') ? 'Mostra legenda' : 'Nascondi legenda';
+    });
+
+    // Add certification
+    document.getElementById('btn-add-cert').addEventListener('click', () => {
+      state.profile.certifications.push(makeCert({ lang: 'EN', type: 'IELTS_ACADEMIC', timing: 'by_deadline' }));
       saveProfile();
-      syncProfileUI();
+      renderCertificationsList();
       renderAll();
     });
 
-    document.getElementById('en-cefr').addEventListener('change', e => {
-      state.profile.english.cefr = e.target.value;
+    // Delegated certification updates & removal
+    const certList = document.getElementById('cert-list');
+    certList.addEventListener('change', e => {
+      const idx = e.target.dataset.certIdx;
+      const field = e.target.dataset.certField;
+      if (idx == null || !field) return;
+      const cert = state.profile.certifications[Number(idx)];
+      if (!cert) return;
+
+      if (field === 'validUnder2Years' || field === 'isOnlineTest') {
+        cert[field] = e.target.checked;
+      } else if (field === 'lang') {
+        const newLang = e.target.value;
+        const defaultType = LANG_TYPES[newLang][0].value;
+        state.profile.certifications[Number(idx)] = {
+          ...cert,
+          lang: newLang,
+          type: defaultType,
+          ...(CERT_DEFAULTS[defaultType] || {})
+        };
+        renderCertificationsList();
+      } else if (field === 'type') {
+        const newType = e.target.value;
+        state.profile.certifications[Number(idx)] = {
+          ...cert,
+          type: newType,
+          ...(CERT_DEFAULTS[newType] || {})
+        };
+        renderCertificationsList();
+      } else {
+        cert[field] = e.target.value;
+      }
+
       saveProfile();
       renderAll();
     });
 
-    ['en-overall', 'en-reading', 'en-listening', 'en-writing', 'en-speaking'].forEach(id => {
-      document.getElementById(id).addEventListener('input', e => {
-        const key = id.replace('en-', '');
-        state.profile.english[key] = parseFloat(e.target.value) || 0;
-        saveProfile();
-        renderAll();
-      });
-    });
-
-    document.getElementById('en-overall-min').addEventListener('input', e => {
-      state.profile.english.overall = parseFloat(e.target.value) || 0;
-      saveProfile();
-      renderAll();
-    });
-    document.getElementById('en-min-section').addEventListener('input', e => {
-      state.profile.english.minSection = parseFloat(e.target.value) || 0;
+    certList.addEventListener('input', e => {
+      const idx = e.target.dataset.certIdx;
+      const field = e.target.dataset.certField;
+      if (idx == null || !field) return;
+      if (e.target.type !== 'number') return;
+      const cert = state.profile.certifications[Number(idx)];
+      if (!cert) return;
+      cert[field] = parseFloat(e.target.value) || 0;
       saveProfile();
       renderAll();
     });
 
-    document.getElementById('opt-valid-2y').addEventListener('change', e => {
-      state.profile.validUnder2Years = e.target.checked;
+    certList.addEventListener('click', e => {
+      const rem = e.target.closest('[data-remove-cert]');
+      if (!rem) return;
+      const idx = Number(rem.dataset.removeCert);
+      state.profile.certifications.splice(idx, 1);
       saveProfile();
-      renderAll();
-    });
-    document.getElementById('opt-online-test').addEventListener('change', e => {
-      state.profile.isOnlineTest = e.target.checked;
-      saveProfile();
+      renderCertificationsList();
       renderAll();
     });
 
-    ['FR', 'DE', 'ES', 'PT', 'JP', 'KR', 'ZH'].forEach(lang => {
-      document.getElementById(`lang-${lang}`).addEventListener('change', e => {
-        state.profile.secondLangs[lang] = e.target.value;
-        saveProfile();
-        renderAll();
-      });
-    });
-
-    // Filters
+    // Filters Explorer
     ['filter-search', 'filter-bando', 'filter-stato', 'filter-access', 'filter-tier'].forEach(id => {
       const evType = id === 'filter-search' ? 'input' : 'change';
       document.getElementById(id).addEventListener(evType, renderExplorer);
@@ -653,7 +829,53 @@
       });
     });
 
-    // Delegated tier change & detail modal open
+    // Tier List filters
+    document.getElementById('tier-search').addEventListener('input', renderTierList);
+    document.getElementById('tier-bando-filter').addEventListener('change', renderTierList);
+
+    // Drag & Drop for Tier List
+    const tierWorkspace = document.getElementById('tier-workspace');
+    tierWorkspace.addEventListener('dragstart', e => {
+      const card = e.target.closest('[data-drag-id]');
+      if (!card) return;
+      state.draggedId = Number(card.dataset.dragId);
+      card.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', String(state.draggedId));
+    });
+
+    tierWorkspace.addEventListener('dragend', e => {
+      const card = e.target.closest('[data-drag-id]');
+      if (card) card.classList.remove('dragging');
+      document.querySelectorAll('[data-tier-target]').forEach(z => z.classList.remove('drag-over'));
+      state.draggedId = null;
+    });
+
+    document.querySelectorAll('[data-tier-target]').forEach(zone => {
+      zone.addEventListener('dragover', e => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        zone.classList.add('drag-over');
+      });
+      zone.addEventListener('dragleave', e => {
+        if (!zone.contains(e.relatedTarget)) {
+          zone.classList.remove('drag-over');
+        }
+      });
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+        const id = state.draggedId || Number(e.dataTransfer.getData('text/plain'));
+        const targetTier = zone.dataset.tierTarget;
+        if (id && TIER_OPTIONS.includes(targetTier)) {
+          state.tiers[id] = targetTier;
+          saveTiers();
+          renderAll();
+        }
+      });
+    });
+
+    // Quick tier buttons (T1 / T2 / T3 / ×) and explorer select
     document.addEventListener('change', e => {
       if (e.target.matches('select[data-tier-id]')) {
         const id = Number(e.target.dataset.tierId);
@@ -664,6 +886,15 @@
     });
 
     document.addEventListener('click', e => {
+      const quickBtn = e.target.closest('[data-set-tier]');
+      if (quickBtn) {
+        const id = Number(quickBtn.dataset.id);
+        state.tiers[id] = quickBtn.dataset.setTier;
+        saveTiers();
+        renderAll();
+        return;
+      }
+
       const detailEl = e.target.closest('[data-detail]');
       if (detailEl) {
         openDetailModal(detailEl.dataset.detail);
@@ -694,9 +925,7 @@
     });
 
     document.getElementById('btn-reset-tiers').addEventListener('click', () => {
-      const clean = {};
-      state.dests.forEach(d => { clean[d.portale_idx] = 'Non valutata'; });
-      state.tiers = clean;
+      state.tiers = buildEmptyTiers(state.dests);
       saveTiers();
       renderAll();
     });
@@ -729,7 +958,12 @@
           const parsed = JSON.parse(ev.target.result);
           const imported = parsed.tiers || parsed;
           if (imported && typeof imported === 'object') {
-            state.tiers = imported;
+            const sanitized = {};
+            state.dests.forEach(d => {
+              const val = imported[d.portale_idx];
+              sanitized[d.portale_idx] = TIER_OPTIONS.includes(val) ? val : 'Non valutata';
+            });
+            state.tiers = sanitized;
             saveTiers();
             renderAll();
           }
@@ -774,7 +1008,7 @@
     state.tiers = loadTiers(state.dests);
 
     bindEvents();
-    syncProfileUI();
+    renderCertificationsList();
     renderAll();
   }
 

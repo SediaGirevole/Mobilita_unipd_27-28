@@ -14,12 +14,12 @@
     return (CEFR_ORDER[actual] || 0) >= (CEFR_ORDER[required] || 0);
   }
 
-  function mapEnglishCertToCefr(en) {
-    if (!en || !en.type || en.type === 'NONE') return 'Nessuno';
-    const score = Number(en.overall) || 0;
-    switch (en.type) {
+  function mapEnglishCertToCefr(cert) {
+    if (!cert || cert.lang !== 'EN' || !cert.type || cert.type === 'NONE') return 'Nessuno';
+    const score = Number(cert.overall) || 0;
+    switch (cert.type) {
       case 'CLA_TAL':
-        return en.cefr || 'Nessuno';
+        return cert.cefr || 'Nessuno';
       case 'IELTS_ACADEMIC':
         if (score >= 8.5) return 'C2';
         if (score >= 7.0) return 'C1';
@@ -48,8 +48,6 @@
         if (score >= 43) return 'B1';
         return 'Nessuno';
       case 'DET':
-        // DET non è equiparato automaticamente a CEFR UNIPD senza conferma scritta
-        if (score >= 130) return 'B2';
         if (score >= 110) return 'B2';
         return 'Nessuno';
       default:
@@ -57,9 +55,9 @@
     }
   }
 
-  function checkFourSkills(en, rule) {
+  function checkFourSkills(cert, rule) {
     const gaps = [];
-    const overall = Number(en.overall) || 0;
+    const overall = Number(cert.overall) || 0;
     if (rule.score_overall_min != null && overall < rule.score_overall_min) {
       const diff = +(rule.score_overall_min - overall).toFixed(2);
       gaps.push(`Overall ${overall} < ${rule.score_overall_min} (-${diff})`);
@@ -75,10 +73,10 @@
       ['speaking', 'min_speaking', 'Speaking']
     ];
 
-    const useSingleMinSection = en.type === 'DET' || en.type === 'CAMBRIDGE' || en.type === 'PTE_ACADEMIC';
+    const useSingleMinSection = cert.type === 'DET' || cert.type === 'CAMBRIDGE' || cert.type === 'PTE_ACADEMIC';
 
     if (useSingleMinSection) {
-      const minSecUser = Number(en.minSection) || 0;
+      const minSecUser = Number(cert.minSection) || 0;
       const reqMin = Math.max(
         rule.min_tutte_sezioni || 0,
         rule.min_reading || 0,
@@ -94,7 +92,7 @@
       for (const [userKey, ruleKey, label] of skillPairs) {
         const reqVal = Math.max(rule[ruleKey] || 0, rule.min_tutte_sezioni || 0);
         if (reqVal > 0) {
-          const userVal = Number(en[userKey]) || 0;
+          const userVal = Number(cert[userKey]) || 0;
           if (userVal < reqVal) {
             const diff = +(reqVal - userVal).toFixed(2);
             gaps.push(`${label} ${userVal} < ${reqVal} (-${diff})`);
@@ -109,124 +107,168 @@
     };
   }
 
-  function checkSingleRule(rule, profile) {
-    const en = profile.english || { type: 'NONE' };
-
-    if (rule.validita_max_anni === 2 && profile.validUnder2Years === false) {
-      return { ok: false, reason: 'Certificato > 2 anni (richiesti <= 2 anni)' };
-    }
-    if (rule.online_ammesso === 'NO' && profile.isOnlineTest === true) {
-      return { ok: false, reason: 'Modalità online/Home Edition non ammessa' };
+  function checkCertAgainstRule(cert, rule) {
+    if (!cert || cert.lang !== rule.lingua) {
+      return { ok: false, applicable: false, reason: '' };
     }
 
-    // Lingue diverse dall'inglese
+    if (rule.validita_max_anni === 2 && cert.validUnder2Years === false) {
+      return { ok: false, applicable: true, reason: 'Certificato > 2 anni (richiesti <= 2 anni)' };
+    }
+    if (rule.online_ammesso === 'NO' && cert.isOnlineTest === true) {
+      return { ok: false, applicable: true, reason: 'Modalità online/Home Edition non ammessa' };
+    }
+
     if (rule.lingua !== 'EN') {
-      const sec = (profile.secondLangs && profile.secondLangs[rule.lingua]) || 'Nessuno';
+      const lvl = cert.cefr || '';
       if (rule.tipo_certificato === 'CEFR_UNIPD') {
-        const ok = cefrAtLeast(sec, rule.livello_cefr);
+        const ok = cefrAtLeast(lvl, rule.livello_cefr);
         return {
           ok,
-          reason: ok ? `${rule.lingua} ${sec} >= ${rule.livello_cefr}` : `Richiede ${rule.lingua} ${rule.livello_cefr} (hai ${sec})`
+          applicable: true,
+          reason: ok ? `${rule.lingua} ${lvl} >= ${rule.livello_cefr}` : `Richiede ${rule.lingua} ${rule.livello_cefr} (hai ${lvl || 'Nessuno'})`
         };
       }
       if (rule.tipo_certificato === 'JLPT') {
-        const ok = (JLPT_ORDER[sec] || 0) >= (JLPT_ORDER[rule.livello_cefr] || 0);
+        if (cert.type !== 'JLPT') return { ok: false, applicable: false, reason: '' };
+        const ok = (JLPT_ORDER[lvl] || 0) >= (JLPT_ORDER[rule.livello_cefr] || 0);
         return {
           ok,
-          reason: ok ? `JLPT ${sec} >= ${rule.livello_cefr}` : `Richiede JLPT ${rule.livello_cefr} (hai ${sec})`
+          applicable: true,
+          reason: ok ? `JLPT ${lvl} >= ${rule.livello_cefr}` : `Richiede JLPT ${rule.livello_cefr} (hai ${lvl})`
         };
       }
       if (rule.tipo_certificato === 'KLAT' || rule.tipo_certificato === 'TOPIK') {
-        const lvl = Number(sec) || 0;
+        if (cert.type !== 'KLAT' && cert.type !== 'TOPIK') return { ok: false, applicable: false, reason: '' };
+        const num = Number(cert.overall) || 0;
         const req = Number(rule.score_overall_min) || 4;
-        const ok = lvl >= req;
-        return {
-          ok,
-          reason: ok ? `KR Livello ${lvl} >= ${req}` : `Richiede ${rule.tipo_certificato} ${req}`
-        };
+        const ok = num >= req;
+        return { ok, applicable: true, reason: ok ? `KR Livello ${num} >= ${req}` : `Richiede ${rule.tipo_certificato} ${req}` };
       }
       if (rule.tipo_certificato === 'HSK') {
-        const lvl = Number(sec) || 0;
+        if (cert.type !== 'HSK') return { ok: false, applicable: false, reason: '' };
+        const num = Number(cert.overall) || 0;
         const req = Number(rule.score_overall_min) || 6;
-        const ok = lvl >= req;
-        return {
-          ok,
-          reason: ok ? `HSK ${lvl} >= ${req}` : `Richiede HSK ${req}`
-        };
+        const ok = num >= req;
+        return { ok, applicable: true, reason: ok ? `HSK ${num} >= ${req}` : `Richiede HSK ${req}` };
       }
       if (rule.tipo_certificato === 'PROF_REPORT') {
-        const ok = sec === 'PROF_REPORT' || Number(sec) >= 4;
-        return {
-          ok,
-          reason: ok ? 'Assessment report disponibile' : 'Richiede Assessment report docente'
-        };
+        const ok = cert.type === 'PROF_REPORT' || (Number(cert.overall) || 0) >= 4;
+        return { ok, applicable: true, reason: ok ? 'Assessment report disponibile' : 'Richiede Assessment report docente' };
       }
-      return { ok: false, reason: `Richiede ${rule.lingua} (${rule.tipo_certificato})` };
+      return { ok: false, applicable: false, reason: '' };
     }
 
-    // Lingua inglese
+    // Lingua EN
     if (rule.tipo_certificato === 'CEFR_UNIPD') {
-      if (en.type === 'NONE') {
-        return { ok: false, reason: `Richiede Inglese ${rule.livello_cefr} (nessun certificato)` };
+      if (cert.type === 'DET') {
+        return { ok: false, applicable: true, reason: `DET non equiparato automaticamente a CEFR ${rule.livello_cefr}` };
       }
-      if (en.type === 'DET') {
-        return { ok: false, reason: `DET non equiparato automaticamente a CEFR ${rule.livello_cefr}` };
-      }
-      const userCefr = mapEnglishCertToCefr(en);
+      const userCefr = mapEnglishCertToCefr(cert);
       const ok = cefrAtLeast(userCefr, rule.livello_cefr);
       return {
         ok,
-        reason: ok
-          ? `Equivalente ${userCefr} >= ${rule.livello_cefr}`
-          : `Livello ${userCefr} < ${rule.livello_cefr} richiesto`
+        applicable: true,
+        reason: ok ? `Equivalente ${userCefr} >= ${rule.livello_cefr}` : `Livello ${userCefr} < ${rule.livello_cefr} richiesto`
       };
     }
 
     if (rule.tipo_certificato === 'IELTS_ACADEMIC') {
-      if (en.type !== 'IELTS_ACADEMIC') return { ok: false, reason: `Richiede IELTS >= ${rule.score_overall_min}` };
-      return checkFourSkills(en, rule);
+      if (cert.type !== 'IELTS_ACADEMIC') return { ok: false, applicable: false, reason: '' };
+      return { ...checkFourSkills(cert, rule), applicable: true };
     }
-
     if (rule.tipo_certificato === 'TOEFL_IBT') {
-      if (en.type !== 'TOEFL_IBT') return { ok: false, reason: `Richiede TOEFL iBT >= ${rule.score_overall_min}` };
-      return checkFourSkills(en, rule);
+      if (cert.type !== 'TOEFL_IBT') return { ok: false, applicable: false, reason: '' };
+      return { ...checkFourSkills(cert, rule), applicable: true };
     }
-
     if (rule.tipo_certificato === 'TOEFL_2026') {
-      if (en.type !== 'TOEFL_2026') return { ok: false, reason: `Richiede TOEFL 2026 >= ${rule.score_overall_min}` };
-      return checkFourSkills(en, rule);
+      if (cert.type !== 'TOEFL_2026') return { ok: false, applicable: false, reason: '' };
+      return { ...checkFourSkills(cert, rule), applicable: true };
     }
-
     if (rule.tipo_certificato === 'DET') {
-      if (en.type !== 'DET') return { ok: false, reason: `Richiede DET >= ${rule.score_overall_min}` };
-      return checkFourSkills(en, rule);
+      if (cert.type !== 'DET') return { ok: false, applicable: false, reason: '' };
+      return { ...checkFourSkills(cert, rule), applicable: true };
     }
-
     if (rule.tipo_certificato === 'PTE_ACADEMIC') {
-      if (en.type !== 'PTE_ACADEMIC') return { ok: false, reason: `Richiede PTE >= ${rule.score_overall_min}` };
-      return checkFourSkills(en, rule);
+      if (cert.type !== 'PTE_ACADEMIC') return { ok: false, applicable: false, reason: '' };
+      return { ...checkFourSkills(cert, rule), applicable: true };
     }
-
     if (
       rule.tipo_certificato === 'CAMBRIDGE_FCE' ||
       rule.tipo_certificato === 'CAMBRIDGE_CAE' ||
       rule.tipo_certificato === 'CAMBRIDGE_CPE'
     ) {
-      if (en.type !== 'CAMBRIDGE') {
-        return { ok: false, reason: `Richiede ${rule.tipo_certificato.replace('_', ' ')}` };
-      }
+      if (cert.type !== 'CAMBRIDGE') return { ok: false, applicable: false, reason: '' };
       if (rule.score_overall_min != null) {
-        return checkFourSkills(en, rule);
+        return { ...checkFourSkills(cert, rule), applicable: true };
       }
-      const userCefr = mapEnglishCertToCefr(en);
+      const userCefr = mapEnglishCertToCefr(cert);
       const ok = cefrAtLeast(userCefr, rule.livello_cefr);
       return {
         ok,
+        applicable: true,
         reason: ok ? `Cambridge ${userCefr} >= ${rule.livello_cefr}` : `Cambridge ${userCefr} < ${rule.livello_cefr}`
       };
     }
 
-    return { ok: false, reason: `Richiede ${rule.tipo_certificato}` };
+    return { ok: false, applicable: false, reason: '' };
+  }
+
+  function getCertificationsList(profile) {
+    if (Array.isArray(profile.certifications)) {
+      return profile.certifications;
+    }
+    // Retrocompatibilità eventuale
+    const list = [];
+    if (profile.english && profile.english.type && profile.english.type !== 'NONE') {
+      list.push({
+        lang: 'EN',
+        ...profile.english,
+        timing: 'owned',
+        validUnder2Years: profile.validUnder2Years !== false,
+        isOnlineTest: Boolean(profile.isOnlineTest)
+      });
+    }
+    return list;
+  }
+
+  function checkSingleRule(rule, profile, allowBeforeDeparture) {
+    const certs = getCertificationsList(profile);
+    const eligibleCerts = certs.filter(c =>
+      allowBeforeDeparture ? true : c.timing !== 'before_departure'
+    );
+
+    const results = eligibleCerts.map(c => ({ cert: c, res: checkCertAgainstRule(c, rule) }));
+    const passed = results.find(x => x.res.ok);
+    if (passed) {
+      const timingNote = passed.cert.timing === 'by_deadline'
+        ? ' (entro domanda)'
+        : (passed.cert.timing === 'before_departure' ? ' (prima della partenza)' : '');
+      return { ok: true, reason: passed.res.reason + timingNote, timing: passed.cert.timing };
+    }
+
+    // Verifica se fallisce solo perché l'utente ha inserito il certificato come "before_departure"
+    if (!allowBeforeDeparture) {
+      const depOnly = certs.filter(c => c.timing === 'before_departure');
+      if (depOnly.some(c => checkCertAgainstRule(c, rule).ok)) {
+        return {
+          ok: false,
+          reason: 'Certificato previsto prima della partenza (richiesto già in domanda)'
+        };
+      }
+    }
+
+    const applicableFails = results.filter(x => x.res.applicable && !x.res.ok);
+    if (applicableFails.length > 0) {
+      return { ok: false, reason: applicableFails.map(x => x.res.reason).join('; ') };
+    }
+
+    if (rule.lingua !== 'EN') {
+      const reqStr = rule.livello_cefr || (rule.score_overall_min ? `>= ${rule.score_overall_min}` : rule.tipo_certificato);
+      return { ok: false, reason: `Richiede ${rule.lingua} ${reqStr}` };
+    }
+    const reqStr = rule.livello_cefr || (rule.score_overall_min ? `>= ${rule.score_overall_min}` : '');
+    return { ok: false, reason: `Richiede ${rule.tipo_certificato} ${reqStr}`.trim() };
   }
 
   function computeLanguageScore(dest, rules, profile, bandiRegole) {
@@ -234,40 +276,56 @@
     const bandoInfo = (bandiRegole && bandiRegole.bandi && bandiRegole.bandi[bandoKey]) || {};
     const scala = bandoInfo.scala_punteggio_lingua || {};
     const maxLingua = scala.max_lingua_principale || 20;
-    const puntiPerCefr = scala.punti_per_cefr || { B1: 8, B2: 16, C1: 20, C2: 20 };
+    const puntiPerCefr = scala.punti_per_cefr || { Nessuno: 0, B1: 8, B2: 16, C1: 20, C2: 20 };
 
-    const en = profile.english || { type: 'NONE' };
-    let enCefr = mapEnglishCertToCefr(en);
-    // Su sedi Ulisse dove DET è esplicitamente accettato, DET >= 130 può valere 16 (B2) o 20 (C1 potenziale)
-    if (en.type === 'DET' && Number(en.overall) >= 110) {
-      enCefr = 'B2';
+    // Solo certificati posseduti o entro la domanda danno punteggio in graduatoria UNIPD
+    const appCerts = getCertificationsList(profile).filter(c => c.timing !== 'before_departure');
+
+    const enCerts = appCerts.filter(c => c.lang === 'EN');
+    let bestEnCefr = 'Nessuno';
+    let bestEnRank = 0;
+    for (const c of enCerts) {
+      const cefr = mapEnglishCertToCefr(c);
+      if ((CEFR_ORDER[cefr] || 0) > bestEnRank) {
+        bestEnRank = CEFR_ORDER[cefr] || 0;
+        bestEnCefr = cefr;
+      }
     }
 
-    // Verifica se la sede ha una lingua primaria non-EN nel gruppo 1 (es. DE su Ateneo, PT su Sao Paulo)
     const g1 = rules.filter(r => r.gruppo_req === 1);
     const primaryLang = g1.length > 0 ? g1[0].lingua : 'EN';
 
     let ptLingua = 0;
 
     if (primaryLang !== 'EN' && bandoKey === 'Erasmus_Ateneo') {
-      const localCefr = (profile.secondLangs && profile.secondLangs[primaryLang]) || 'Nessuno';
       const reqLocalCefr = g1[0].livello_cefr || 'B1';
-      if (cefrAtLeast(localCefr, reqLocalCefr)) {
-        ptLingua = puntiPerCefr[localCefr] || 0;
+      const localCerts = appCerts.filter(c => c.lang === primaryLang);
+      let bestLocalCefr = 'Nessuno';
+      let bestLocalRank = 0;
+      for (const c of localCerts) {
+        const r = CEFR_ORDER[c.cefr] || 0;
+        if (r > bestLocalRank) {
+          bestLocalRank = r;
+          bestLocalCefr = c.cefr;
+        }
+      }
+      if (cefrAtLeast(bestLocalCefr, reqLocalCefr)) {
+        ptLingua = puntiPerCefr[bestLocalCefr] || 0;
       } else {
         const bonusEn = scala.punti_lingua_bonus_inglese_su_sedi_non_en || { B1: 6, B2: 8, C1: 10, C2: 10 };
-        ptLingua = bonusEn[enCefr] || 0;
+        ptLingua = bonusEn[bestEnCefr] || 0;
       }
     } else if (primaryLang !== 'EN') {
-      // Sedi Ulisse / altre con lingua primaria non-EN alternativa o obbligatoria
-      const localLevel = (profile.secondLangs && profile.secondLangs[primaryLang]) || 'Nessuno';
+      const localCerts = appCerts.filter(c => c.lang === primaryLang);
       let localPt = 0;
-      if (primaryLang === 'JP' && (localLevel === 'N2' || localLevel === 'N1')) localPt = 20;
-      else if (['FR', 'DE', 'ES', 'PT'].includes(primaryLang)) localPt = puntiPerCefr[localLevel] || 0;
-      const enPt = puntiPerCefr[enCefr] || 0;
+      for (const c of localCerts) {
+        if (primaryLang === 'JP' && (c.cefr === 'N2' || c.cefr === 'N1')) localPt = Math.max(localPt, 20);
+        else if (['FR', 'DE', 'ES', 'PT'].includes(primaryLang)) localPt = Math.max(localPt, puntiPerCefr[c.cefr] || 0);
+      }
+      const enPt = puntiPerCefr[bestEnCefr] || 0;
       ptLingua = Math.max(localPt, enPt);
     } else {
-      ptLingua = puntiPerCefr[enCefr] || 0;
+      ptLingua = puntiPerCefr[bestEnCefr] || 0;
     }
 
     const gapLinguistico = Math.max(0, maxLingua - ptLingua);
@@ -275,7 +333,7 @@
       pt_lingua: ptLingua,
       max_lingua_sede: maxLingua,
       gap_linguistico: gapLinguistico,
-      en_cefr: enCefr
+      en_cefr: bestEnCefr
     };
   }
 
@@ -304,9 +362,17 @@
 
   function evaluateDestination(dest, allReqs, profile, bandiRegole) {
     const rules = allReqs.filter(r => r.agreement_idx === dest.portale_idx);
+
+    // Su Erasmus Ingegneria il certificato è opzionale in domanda e richiesto eventualmente post-selezione prima della partenza
+    const isIngPostSelection = dest.programma_db === 'Erasmus_Ingegneria';
+
     const ruleResults = rules.map(r => ({
       rule: r,
-      check: checkSingleRule(r, profile)
+      check: checkSingleRule(
+        r,
+        profile,
+        isIngPostSelection || r.tipo_vincolo === 'CONDIZIONATO_CORSI'
+      )
     }));
 
     const langScore = computeLanguageScore(dest, rules, profile, bandiRegole);
@@ -321,7 +387,6 @@
       };
     }
 
-    // Raggruppa per gruppo_req
     const groups = new Map();
     for (const rr of ruleResults) {
       const g = rr.rule.gruppo_req || 1;
@@ -337,21 +402,18 @@
 
     const g1Passed = g1.some(x => x.check.ok);
     const g1AllOptional = g1.length > 0 && g1.every(x => x.rule.tipo_vincolo === 'OPZIONALE_PUNTEGGIO');
-    const g1AllMandatory = g1.length > 0 && g1.every(x => x.rule.tipo_vincolo === 'OBBLIGATORIO');
 
     if (g1AllOptional) {
-      // Erasmus Ingegneria: facoltativo in domanda; ESILV richiede B2 post-selezione
       if (dest.codice_sede === 'F PARIS270' && !g1Passed) {
         stato = 'COND';
         motivo = 'Facoltativo in domanda UNIPD; ESILV richiede B2 EN post-selezione';
       } else {
         stato = 'SI';
         motivo = g1Passed
-          ? `Idoneo (${langScore.pt_lingua}/${langScore.max_lingua_sede} pt lingua)`
+          ? `Idoneo (${langScore.pt_lingua}/${langScore.max_lingua_sede} pt in domanda)`
           : 'Certificato opzionale in domanda (0 pt lingua)';
       }
     } else if (g2.length === 0) {
-      // Un solo gruppo
       if (g1Passed) {
         stato = 'SI';
         const matched = g1.find(x => x.check.ok);
@@ -361,7 +423,7 @@
         motivo = g1.map(x => x.check.reason).slice(0, 2).join(' | ');
       }
     } else {
-      // Due gruppi (1 e 2)
+      const g1AllMandatory = g1.length > 0 && g1.every(x => x.rule.tipo_vincolo === 'OBBLIGATORIO');
       const g2AllMandatory = g2.every(x => x.rule.tipo_vincolo === 'OBBLIGATORIO');
       const g2AllCondCourses = g2.every(x => x.rule.tipo_vincolo === 'CONDIZIONATO_CORSI');
       const g2Passed = g2.some(x => x.check.ok);
@@ -369,7 +431,6 @@
       const g2Lang = g2[0]?.rule.lingua;
 
       if (g1AllMandatory && g2AllMandatory) {
-        // Es. Sao Paulo: PT B1 AND EN B2
         if (g1Passed && g2Passed) {
           stato = 'SI';
           motivo = 'Tutti i requisiti obbligatori soddisfatti';
@@ -379,7 +440,6 @@
           motivo = fails.join(' | ');
         }
       } else if (g2AllCondCourses) {
-        // Gruppo 1 sufficiente per corsi in EN; Gruppo 2 solo per corsi in lingua locale
         if (g1Passed) {
           stato = 'SI';
           motivo = g2Passed
@@ -390,7 +450,6 @@
           motivo = g1.map(x => x.check.reason).slice(0, 2).join(' | ');
         }
       } else if (g1Lang !== 'EN' && g2Lang === 'EN') {
-        // Es. Germania Ateneo (DE o solo corsi EN)
         if (g1Passed) {
           stato = 'SI';
           motivo = `Lingua locale ${g1Lang} soddisfatta`;
@@ -402,7 +461,6 @@
           motivo = g2.map(x => x.check.reason).join(' | ');
         }
       } else {
-        // Gruppi alternativi OR (es. Hitotsubashi EN or JP, Yonsei EN or KR)
         if (g1Passed || g2Passed) {
           stato = 'SI';
           const matched = [...g1, ...g2].find(x => x.check.ok);
@@ -426,46 +484,14 @@
   }
 
   const WHATIF_SCENARIOS = [
-    {
-      id: 'CLA_B2',
-      label: 'CLA / TAL B2',
-      english: { type: 'CLA_TAL', cefr: 'B2' }
-    },
-    {
-      id: 'CLA_C1',
-      label: 'CLA / TAL C1',
-      english: { type: 'CLA_TAL', cefr: 'C1' }
-    },
-    {
-      id: 'IELTS_65',
-      label: 'IELTS 6.5 (min 6.0)',
-      english: { type: 'IELTS_ACADEMIC', overall: 6.5, reading: 6.0, listening: 6.0, writing: 6.0, speaking: 6.0 }
-    },
-    {
-      id: 'IELTS_70',
-      label: 'IELTS 7.0 (min 6.5)',
-      english: { type: 'IELTS_ACADEMIC', overall: 7.0, reading: 6.5, listening: 6.5, writing: 6.5, speaking: 6.5 }
-    },
-    {
-      id: 'IELTS_75',
-      label: 'IELTS 7.5 (min 7.0)',
-      english: { type: 'IELTS_ACADEMIC', overall: 7.5, reading: 7.0, listening: 7.0, writing: 7.0, speaking: 7.0 }
-    },
-    {
-      id: 'TOEFL_95',
-      label: 'TOEFL iBT 95 (min 22)',
-      english: { type: 'TOEFL_IBT', overall: 95, reading: 22, listening: 22, writing: 22, speaking: 22 }
-    },
-    {
-      id: 'TOEFL_106',
-      label: 'TOEFL iBT 106 (R/L 25, W 27, S 26)',
-      english: { type: 'TOEFL_IBT', overall: 106, reading: 25, listening: 25, writing: 27, speaking: 26 }
-    },
-    {
-      id: 'DET_130',
-      label: 'Duolingo DET 130 (min 120)',
-      english: { type: 'DET', overall: 130, minSection: 120 }
-    }
+    { id: 'CLA_B2', label: 'CLA / TAL B2', cert: { lang: 'EN', type: 'CLA_TAL', cefr: 'B2', timing: 'by_deadline', validUnder2Years: true, isOnlineTest: false } },
+    { id: 'CLA_C1', label: 'CLA / TAL C1', cert: { lang: 'EN', type: 'CLA_TAL', cefr: 'C1', timing: 'by_deadline', validUnder2Years: true, isOnlineTest: false } },
+    { id: 'IELTS_65', label: 'IELTS 6.5 (min 6.0)', cert: { lang: 'EN', type: 'IELTS_ACADEMIC', overall: 6.5, reading: 6.0, listening: 6.0, writing: 6.0, speaking: 6.0, timing: 'by_deadline', validUnder2Years: true, isOnlineTest: false } },
+    { id: 'IELTS_70', label: 'IELTS 7.0 (min 6.5)', cert: { lang: 'EN', type: 'IELTS_ACADEMIC', overall: 7.0, reading: 6.5, listening: 6.5, writing: 6.5, speaking: 6.5, timing: 'by_deadline', validUnder2Years: true, isOnlineTest: false } },
+    { id: 'IELTS_75', label: 'IELTS 7.5 (min 7.0)', cert: { lang: 'EN', type: 'IELTS_ACADEMIC', overall: 7.5, reading: 7.0, listening: 7.0, writing: 7.0, speaking: 7.0, timing: 'by_deadline', validUnder2Years: true, isOnlineTest: false } },
+    { id: 'TOEFL_95', label: 'TOEFL iBT 95 (min 22)', cert: { lang: 'EN', type: 'TOEFL_IBT', overall: 95, reading: 22, listening: 22, writing: 22, speaking: 22, timing: 'by_deadline', validUnder2Years: true, isOnlineTest: false } },
+    { id: 'TOEFL_106', label: 'TOEFL iBT 106 (R/L 25, W 27, S 26)', cert: { lang: 'EN', type: 'TOEFL_IBT', overall: 106, reading: 25, listening: 25, writing: 27, speaking: 26, timing: 'by_deadline', validUnder2Years: true, isOnlineTest: false } },
+    { id: 'DET_130', label: 'Duolingo DET 130 (min 120)', cert: { lang: 'EN', type: 'DET', overall: 130, minSection: 120, timing: 'by_deadline', validUnder2Years: true, isOnlineTest: false } }
   ];
 
   function runWhatIfAnalysis(dests, allReqs, currentProfile, bandiRegole) {
@@ -474,10 +500,11 @@
       baseEval.set(d.portale_idx, evaluateDestination(d, allReqs, currentProfile, bandiRegole));
     });
 
+    const baseCerts = getCertificationsList(currentProfile);
+
     return WHATIF_SCENARIOS.map(sc => {
       const simProfile = {
-        ...currentProfile,
-        english: sc.english
+        certifications: [...baseCerts, sc.cert]
       };
       const unlocked = [];
       const improvedGap = [];

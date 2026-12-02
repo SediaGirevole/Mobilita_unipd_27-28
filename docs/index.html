@@ -36,161 +36,25 @@
   </header>
 
   <main class="container">
-    <!-- Profilo Linguistico Utente -->
+    <!-- Profilo Linguistico Utente (Multi-certificazione) -->
     <section class="profile-card" aria-label="Profilo linguistico personale">
       <div class="profile-header" id="profile-toggle">
         <div class="profile-header-left">
-          <span class="profile-title">Profilo Linguistico Personale</span>
+          <span class="profile-title">Certificazioni Linguistiche</span>
           <div class="profile-summary-pills" id="profile-summary-pills"></div>
         </div>
-        <button type="button" class="btn btn-sm" id="btn-toggle-profile">Modifica certificati</button>
+        <button type="button" class="btn btn-sm" id="btn-toggle-profile">Nascondi pannello</button>
       </div>
 
-      <div class="profile-body" id="profile-body">
-        <div>
-          <p class="section-label">Certificazione Inglese (4 Abilità)</p>
-          <div class="form-grid">
-            <div class="field">
-              <label for="en-type">Tipo certificato</label>
-              <select id="en-type">
-                <option value="NONE">Nessun certificato</option>
-                <option value="CLA_TAL">CLA / TAL UNIPD</option>
-                <option value="IELTS_ACADEMIC">IELTS Academic</option>
-                <option value="TOEFL_IBT">TOEFL iBT (scala 0-120)</option>
-                <option value="TOEFL_2026">TOEFL 2026 (scala 1-6)</option>
-                <option value="DET">Duolingo English Test (DET)</option>
-                <option value="CAMBRIDGE">Cambridge (FCE / CAE / CPE)</option>
-                <option value="PTE_ACADEMIC">PTE Academic</option>
-              </select>
-            </div>
-            <div class="field hidden" id="wrap-en-cefr">
-              <label for="en-cefr">Livello CEFR</label>
-              <select id="en-cefr">
-                <option value="B1">B1</option>
-                <option value="B2" selected>B2</option>
-                <option value="C1">C1</option>
-                <option value="C2">C2</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="skills-grid hidden" id="wrap-en-4skills">
-            <div class="field">
-              <label for="en-overall">Overall</label>
-              <input type="number" step="0.5" id="en-overall">
-            </div>
-            <div class="field">
-              <label for="en-reading">Reading</label>
-              <input type="number" step="0.5" id="en-reading">
-            </div>
-            <div class="field">
-              <label for="en-listening">Listening</label>
-              <input type="number" step="0.5" id="en-listening">
-            </div>
-            <div class="field">
-              <label for="en-writing">Writing</label>
-              <input type="number" step="0.5" id="en-writing">
-            </div>
-            <div class="field">
-              <label for="en-speaking">Speaking</label>
-              <input type="number" step="0.5" id="en-speaking">
-            </div>
-          </div>
-
-          <div class="form-grid hidden" id="wrap-en-minsec" style="margin-top:10px;">
-            <div class="field">
-              <label for="en-overall-min">Overall Score</label>
-              <input type="number" step="1" id="en-overall-min">
-            </div>
-            <div class="field">
-              <label for="en-min-section">Punteggio minimo tra le sezioni</label>
-              <input type="number" step="1" id="en-min-section">
-            </div>
-          </div>
-
-          <div class="checkbox-row">
-            <label class="checkbox-label">
-              <input type="checkbox" id="opt-valid-2y" checked>
-              Certificato conseguito da &le; 2 anni
-            </label>
-            <label class="checkbox-label">
-              <input type="checkbox" id="opt-online-test">
-              Sostenuto Online / Home Edition
-            </label>
-          </div>
+      <div class="profile-body-stack" id="profile-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <p style="margin:0;font-size:12.5px;color:var(--text-secondary);">
+            Inserisci una o più certificazioni e indica la tempistica: solo <strong>Erasmus+ Ingegneria</strong> (post-selezione) ammette certificati conseguiti <em>prima della partenza</em> (0 pt in domanda); <strong>Ulisse</strong> e <strong>Ateneo</strong> li richiedono già alla domanda.
+          </p>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-add-cert">+ Aggiungi certificazione</button>
         </div>
 
-        <div>
-          <p class="section-label">Seconde Lingue Possedute</p>
-          <div class="form-grid">
-            <div class="field">
-              <label for="lang-FR">Francese (FR)</label>
-              <select id="lang-FR">
-                <option value="Nessuno">Nessuno</option>
-                <option value="B1">B1</option>
-                <option value="B2">B2</option>
-                <option value="C1">C1</option>
-                <option value="C2">C2</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="lang-DE">Tedesco (DE)</label>
-              <select id="lang-DE">
-                <option value="Nessuno">Nessuno</option>
-                <option value="B1">B1</option>
-                <option value="B2">B2</option>
-                <option value="C1">C1</option>
-                <option value="C2">C2</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="lang-ES">Spagnolo (ES)</label>
-              <select id="lang-ES">
-                <option value="Nessuno">Nessuno</option>
-                <option value="B1">B1</option>
-                <option value="B2">B2</option>
-                <option value="C1">C1</option>
-                <option value="C2">C2</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="lang-PT">Portoghese (PT)</label>
-              <select id="lang-PT">
-                <option value="Nessuno">Nessuno</option>
-                <option value="B1">B1</option>
-                <option value="B2">B2</option>
-                <option value="C1">C1</option>
-                <option value="C2">C2</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="lang-JP">Giapponese (JLPT)</label>
-              <select id="lang-JP">
-                <option value="Nessuno">Nessuno</option>
-                <option value="N2">JLPT N2</option>
-                <option value="N1">JLPT N1</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="lang-KR">Coreano (TOPIK/KLAT)</label>
-              <select id="lang-KR">
-                <option value="Nessuno">Nessuno</option>
-                <option value="4">Livello 4</option>
-                <option value="5">Livello 5</option>
-                <option value="6">Livello 6</option>
-                <option value="PROF_REPORT">Prof. Assessment Report</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="lang-ZH">Cinese (HSK)</label>
-              <select id="lang-ZH">
-                <option value="Nessuno">Nessuno</option>
-                <option value="5">HSK 5</option>
-                <option value="6">HSK 6</option>
-              </select>
-            </div>
-          </div>
-        </div>
+        <div class="cert-list" id="cert-list"></div>
       </div>
     </section>
 
@@ -201,7 +65,39 @@
       <div class="panel">
         <div class="panel-header">
           <h2 class="panel-title">Esploratore Destinazioni IN2939 (53 sedi)</h2>
-          <span class="mono" id="explorer-count" style="font-size:12px;color:var(--muted);">Caricamento...</span>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button type="button" class="btn btn-sm" id="btn-toggle-legend">Nascondi legenda</button>
+            <span class="mono" id="explorer-count" style="font-size:12px;color:var(--muted);">Caricamento...</span>
+          </div>
+        </div>
+
+        <div class="legend-panel" id="explorer-legend">
+          <div class="legend-grid">
+            <div class="legend-item">
+              <strong>Destinazione / Paese / Semestri:</strong> nome ateneo, codice sede e semestri compatibili (<code>1S</code>, <code>2S</code>, <code>1S,2S_post</code> = posticipo ammesso ex Art. 6.1). Clicca sul nome per aprire la scheda completa.
+            </div>
+            <div class="legend-item">
+              <strong>Bando:</strong> programma di mobilità (<em>Ulisse</em>, <em>Erasmus+ Ingegneria</em>, <em>Erasmus+ Ateneo</em>, <em>Erasmus+ KA171</em>).
+            </div>
+            <div class="legend-item">
+              <strong>Idoneità (SI / COND / NO):</strong> verifica su 4 abilità, validità &le; 2 anni, modalità online e tempistica. <code>COND</code> = ammesso con vincoli (es. soli corsi EN senza lingua locale).
+            </div>
+            <div class="legend-item">
+              <strong>Pt Lingua (Gap):</strong> punteggio linguistico stimato in domanda (<code>0–20</code>) su certificati posseduti o entro domanda, rispetto al tetto sede (<code>Gap = max - pt</code>).
+            </div>
+            <div class="legend-item">
+              <strong>Posti / Mesi:</strong> numero di posti LM <code>2027/28</code> eleggibili per IN2939 e durata mensile della borsa.
+            </div>
+            <div class="legend-item">
+              <strong>Pressione (R26 &rarr; R27):</strong> rapporto domanda/offerta storico 2026/27 (<code>R26 = idonei 1ª chiamata / posti 26/27</code>) e proiezione sui posti 2027/28 (<code>R27 = idonei 1ª chiamata / posti LM 27/28</code>), più subentri e posti residui in 2ª chiamata.
+            </div>
+            <div class="legend-item">
+              <strong>Accessibilità (Alta / Media / Contesa):</strong> <code>Alta</code> se <code>(R27 &le; 1.5x</code> o <code>posti 2ª &gt; 0</code> o <code>subentri &ge; 2</code> con <code>R27 &le; 2.5x)</code> e <code>Gap = 0</code>; <code>Media</code> se <code>1.5x &lt; R27 &le; 3.5x</code> (<code>Gap &le; 4</code>) o <code>R27 &le; 1.5x</code> (<code>Gap &le; 4</code>); <code>Contesa</code> altrimenti o se <code>COND</code>.
+            </div>
+            <div class="legend-item">
+              <strong>Tier Personale:</strong> fascia ordinale assegnata da te (<code>Tier 1</code>, <code>Tier 2</code>, <code>Tier 3</code>, <code>Non valutata</code>), sincronizzata con i moduli Tier List e Motore Distribuzione.
+            </div>
+          </div>
         </div>
 
         <div class="filters-bar">
@@ -245,9 +141,7 @@
               <option value="Tier 1">Tier 1</option>
               <option value="Tier 2">Tier 2</option>
               <option value="Tier 3">Tier 3</option>
-              <option value="Backup">Backup</option>
               <option value="Non valutata">Non valutata</option>
-              <option value="Esclusa">Esclusa</option>
             </select>
           </div>
         </div>
@@ -274,26 +168,26 @@
       <div class="panel">
         <div class="panel-header">
           <h2 class="panel-title">Analisi &ldquo;What-If&rdquo; Linguistica</h2>
-          <span style="font-size:12px;color:var(--muted);">Confronto rispetto al tuo profilo attuale su quali destinazioni si sbloccano</span>
+          <span style="font-size:12px;color:var(--muted);">Simula l&rsquo;aggiunta di un certificato entro la domanda rispetto al tuo profilo attuale</span>
         </div>
         <div class="whatif-grid" id="whatif-grid"></div>
       </div>
     </section>
 
-    <!-- MODULO 2: TIER LIST -->
+    <!-- MODULO 2: TIER LIST (Drag & Drop + Pulsanti rapidi) -->
     <section id="view-tierlist" class="hidden">
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title">Costruttore Tier List (salvataggio locale)</h2>
-            <p style="margin:2px 0 0;font-size:12.5px;color:var(--muted);">Ordina le destinazioni per interesse personale. I dati restano nel tuo browser (<code>localStorage</code>).</p>
+            <h2 class="panel-title">Costruttore Tier List (Trascina o usa T1 / T2 / T3)</h2>
+            <p style="margin:2px 0 0;font-size:12.5px;color:var(--muted);">Trascina le sedi dalla colonna sinistra ai tre Tier a destra, oppure usa i pulsanti rapidi. Salvataggio automatico su <code>localStorage</code>.</p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             <button type="button" class="btn btn-sm" id="btn-preset-tiers">Carica Preset IN2939</button>
             <button type="button" class="btn btn-sm" id="btn-export-tiers">Esporta JSON</button>
             <button type="button" class="btn btn-sm" id="btn-import-tiers">Importa JSON</button>
             <input type="file" id="import-tiers-file" accept=".json" class="hidden">
-            <button type="button" class="btn btn-sm" id="btn-reset-tiers">Reset</button>
+            <button type="button" class="btn btn-sm" id="btn-reset-tiers">Reset (tutte Non valutate)</button>
           </div>
         </div>
 
@@ -304,7 +198,51 @@
           </label>
         </div>
 
-        <div class="tier-board" id="tier-board"></div>
+        <div class="tier-workspace" id="tier-workspace">
+          <div class="tier-unrated-pane" id="dropzone-unrated" data-tier-target="Non valutata">
+            <div class="tier-col-header">
+              <span>Sedi Non Valutate</span>
+              <span class="tab-count" id="count-unrated">0</span>
+            </div>
+            <div class="tier-unrated-filters">
+              <input type="text" id="tier-search" placeholder="Cerca sede..." style="padding:6px 9px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;">
+              <select id="tier-bando-filter" style="padding:6px 9px;border:1px solid var(--border-strong);border-radius:6px;font-size:12.5px;">
+                <option value="ALL">Tutti i bandi</option>
+                <option value="Ulisse">Ulisse</option>
+                <option value="Erasmus_Ingegneria">Ingegneria</option>
+                <option value="Erasmus_Ateneo">Ateneo</option>
+                <option value="Erasmus_KA171">KA171</option>
+              </select>
+            </div>
+            <div class="tier-col-body" id="list-unrated"></div>
+          </div>
+
+          <div class="tier-tiers-stack">
+            <div class="tier-dropzone" id="dropzone-t1" data-tier-target="Tier 1">
+              <div class="tier-col-header">
+                <span>Tier 1 — Massima preferenza</span>
+                <span class="tab-count" id="count-t1">0</span>
+              </div>
+              <div class="tier-col-body" id="list-t1"></div>
+            </div>
+
+            <div class="tier-dropzone" id="dropzone-t2" data-tier-target="Tier 2">
+              <div class="tier-col-header">
+                <span>Tier 2 — Molto buone</span>
+                <span class="tab-count" id="count-t2">0</span>
+              </div>
+              <div class="tier-col-body" id="list-t2"></div>
+            </div>
+
+            <div class="tier-dropzone" id="dropzone-t3" data-tier-target="Tier 3">
+              <div class="tier-col-header">
+                <span>Tier 3 — Buone / Alternative</span>
+                <span class="tab-count" id="count-t3">0</span>
+              </div>
+              <div class="tier-col-body" id="list-t3"></div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
