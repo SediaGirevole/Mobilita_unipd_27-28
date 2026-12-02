@@ -67,6 +67,37 @@
     return COUNTRY_TO_GEO[paese] || 'Altro';
   }
 
+  const COUNTRY_NORM_BY_LANG = {
+    it: { France: 'Francia', Germany: 'Germania', Japan: 'Giappone' },
+    en: { Francia: 'France', Germania: 'Germany', Giappone: 'Japan' }
+  };
+
+  function getCityForSort(d) {
+    if (d.citta) return d.citta;
+    if (d.nome && d.nome.includes('Monash University Malaysia')) return 'Subang Jaya';
+    if (d.codice_sede === 'AUSCAMBERR01') return 'Canberra';
+    if (d.codice_sede === 'TWNTAIWAN03') return 'Hsinchu';
+    const c = (d.codice_sede || '').trim();
+    if (!c) return '';
+    if (c.includes(' ')) return c.split(/\s+/).slice(1).join(' ').replace(/\d+$/, '');
+    return c.replace(/^[A-Z]{3}/, '').replace(/\d+$/, '');
+  }
+
+  function compareByCountryCity(a, b) {
+    const normMap = COUNTRY_NORM_BY_LANG[state.uiLang] || COUNTRY_NORM_BY_LANG.it;
+    const pa = normMap[a.paese] || a.paese || '';
+    const pb = normMap[b.paese] || b.paese || '';
+    let cmp = pa.localeCompare(pb, state.uiLang);
+    if (cmp !== 0) return cmp;
+    const ca = getCityForSort(a);
+    const cb = getCityForSort(b);
+    if (ca && cb) {
+      cmp = ca.localeCompare(cb, state.uiLang);
+      if (cmp !== 0) return cmp;
+    }
+    return a.nome.localeCompare(b.nome, state.uiLang);
+  }
+
   const LANG_TYPES = {
     EN: [
       { value: 'CLA_TAL', label: 'CLA / TAL UNIPD' },
@@ -679,7 +710,7 @@
       let html = '';
       for (const [area, items] of grouped.entries()) {
         if (items.length === 0) continue;
-        items.sort((a, b) => a.nome.localeCompare(b.nome, state.uiLang));
+        items.sort(compareByCountryCity);
         const areaLabel = L.geo_labels[area] || area;
         html += `<tr class="geo-table-row"><td colspan="8">${escapeHtml(areaLabel)} <span class="mono" style="margin-left:6px;color:var(--muted);">(${items.length})</span></td></tr>`;
         html += items.map(renderExplorerRow).join('');
@@ -780,7 +811,7 @@
 
       for (const [area, items] of grouped.entries()) {
         if (items.length === 0) continue;
-        items.sort((a, b) => a.nome.localeCompare(b.nome, state.uiLang));
+        items.sort(compareByCountryCity);
         const areaLabel = L.geo_labels[area] || area;
         unratedHtml += `
           <div class="geo-group-header">
