@@ -1,5 +1,7 @@
 # Mobilita UNIPD 2027/28 — IN2939 Explorer & Planner
 
+> **Web App online (GitHub Pages):** https://sediagirevole.github.io/Mobilita_unipd_27-28/
+
 Web app statica (GitHub Pages) per aiutare gli studenti di **LM Mathematical Engineering (`IN2939`)** dell'Università di Padova a esplorare i bandi di mobilità **2027/28** (`Ulisse`, `Erasmus+ Ingegneria`, `Erasmus+ Ateneo`, `Erasmus+ KA171`), verificare l'idoneità linguistica sulle **4 abilità** e distribuire le candidature in modo coerente con le regole UNIPD e i dati storici di pressione.
 
 Per la descrizione completa dell'idea, del modello decisionale e dell'architettura vedi [PROGETTO_IDEA_E_SPECIFICHE.md](PROGETTO_IDEA_E_SPECIFICHE.md).
