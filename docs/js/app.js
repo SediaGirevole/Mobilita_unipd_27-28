@@ -67,6 +67,7 @@
     DE: [{ value: 'CEFR_UNIPD', label: 'CEFR / CLA Tedesco' }],
     ES: [{ value: 'CEFR_UNIPD', label: 'CEFR / CLA Spagnolo' }],
     PT: [{ value: 'CEFR_UNIPD', label: 'CEFR / CLA Portoghese' }],
+    NL: [{ value: 'CEFR_UNIPD', label: 'CEFR / CLA Olandese' }],
     JP: [{ value: 'JLPT', label: 'JLPT (Giapponese)' }],
     KR: [
       { value: 'TOPIK', label: 'TOPIK (Coreano)' },
@@ -278,7 +279,7 @@
           <div class="field" style="max-width:160px;">
             <label>Livello CEFR</label>
             <select data-cert-field="cefr" data-cert-idx="${idx}">
-              ${['B1', 'B2', 'C1', 'C2'].map(l => `<option value="${l}" ${c.cefr === l ? 'selected' : ''}>${l}</option>`).join('')}
+              ${['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map(l => `<option value="${l}" ${c.cefr === l ? 'selected' : ''}>${l}</option>`).join('')}
             </select>
           </div>
         `;
@@ -325,6 +326,7 @@
                 <option value="DE" ${c.lang === 'DE' ? 'selected' : ''}>Tedesco (DE)</option>
                 <option value="ES" ${c.lang === 'ES' ? 'selected' : ''}>Spagnolo (ES)</option>
                 <option value="PT" ${c.lang === 'PT' ? 'selected' : ''}>Portoghese (PT)</option>
+                <option value="NL" ${c.lang === 'NL' ? 'selected' : ''}>Olandese (NL)</option>
                 <option value="JP" ${c.lang === 'JP' ? 'selected' : ''}>Giapponese (JP)</option>
                 <option value="KR" ${c.lang === 'KR' ? 'selected' : ''}>Coreano (KR)</option>
                 <option value="ZH" ${c.lang === 'ZH' ? 'selected' : ''}>Cinese (ZH)</option>

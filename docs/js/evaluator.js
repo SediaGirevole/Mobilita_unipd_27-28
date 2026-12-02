@@ -7,7 +7,7 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const CEFR_ORDER = { '': 0, 'Nessuno': 0, 'A2': 1, 'B1': 2, 'B2': 3, 'C1': 4, 'C2': 5 };
+  const CEFR_ORDER = { '': 0, 'Nessuno': 0, 'A1': 1, 'A2': 2, 'B1': 3, 'B2': 4, 'C1': 5, 'C2': 6 };
   const JLPT_ORDER = { '': 0, 'Nessuno': 0, 'N2': 1, 'N1': 2 };
 
   function cefrAtLeast(actual, required) {
@@ -275,9 +275,22 @@
     'Tedesco': 'DE',
     'Spagnolo': 'ES',
     'Portoghese': 'PT',
+    'Olandese': 'NL',
     'Giapponese': 'JP',
     'Coreano': 'KR',
     'Cinese': 'ZH'
+  };
+
+  const SCALE_20 = { Nessuno: 0, A1: 4, A2: 8, B1: 12, B2: 16, C1: 20, C2: 20 };
+  const SCALE_10 = { Nessuno: 0, A1: 2, A2: 4, B1: 6, B2: 8, C1: 10, C2: 10 };
+
+  const ING_COUNTRY_BONUS_LANG = {
+    'Francia': 'FR',
+    'France': 'FR',
+    'Germania': 'DE',
+    'Germany': 'DE',
+    'Spagna': 'ES',
+    'Paesi Bassi': 'NL'
   };
 
   function parseLangCodes(str) {
@@ -297,7 +310,7 @@
       if (langCode === 'EN') {
         const cefr = mapEnglishCertToCefr(c);
         pt = scaleMap[cefr] || 0;
-      } else if (['FR', 'DE', 'ES', 'PT'].includes(langCode)) {
+      } else if (['FR', 'DE', 'ES', 'PT', 'NL'].includes(langCode)) {
         pt = scaleMap[c.cefr] || 0;
       } else if (langCode === 'JP') {
         if (c.cefr === 'N1' || c.cefr === 'N2') pt = scaleMap.C1 || 0;
@@ -313,10 +326,6 @@
 
   function computeLanguageScore(dest, rules, profile, bandiRegole, bolliniEntry) {
     const bandoKey = dest.programma_db;
-    const bandoInfo = (bandiRegole && bandiRegole.bandi && bandiRegole.bandi[bandoKey]) || {};
-    const scala = bandoInfo.scala_punteggio_lingua || {};
-    const puntiPerCefr = scala.punti_per_cefr || { Nessuno: 0, B1: 8, B2: 16, C1: 20, C2: 20 };
-    const scala10 = scala.punti_lingua_bonus_inglese_su_sedi_non_en || { Nessuno: 0, B1: 6, B2: 8, C1: 10, C2: 10 };
 
     // Solo certificati posseduti o entro la domanda danno punteggio in graduatoria UNIPD
     const appCerts = getCertificationsList(profile).filter(c => c.timing !== 'before_departure');
@@ -334,14 +343,22 @@
 
     let pt20 = 0;
     let pt10 = 0;
-    let maxLingua = scala.max_lingua_principale || 20;
+    let maxLingua = 20;
 
-    if (bolliniEntry) {
+    if (bandoKey === 'Erasmus_Ingegneria') {
+      // Regola Scuola di Ingegneria: 20 pt sempre Inglese; 10 pt bonus sulla lingua del Paese
+      pt20 = getBestLangPoints('EN', appCerts, SCALE_20);
+      const bonusLang = ING_COUNTRY_BONUS_LANG[dest.paese];
+      if (bonusLang) {
+        maxLingua = 30;
+        pt10 = getBestLangPoints(bonusLang, appCerts, SCALE_10);
+      }
+    } else if (bolliniEntry) {
       const codes20 = parseLangCodes(bolliniEntry.lingua_20pt);
       if (codes20.length > 0) {
-        pt20 = Math.max(...codes20.map(code => getBestLangPoints(code, appCerts, puntiPerCefr)));
+        pt20 = Math.max(...codes20.map(code => getBestLangPoints(code, appCerts, SCALE_20)));
       } else {
-        pt20 = getBestLangPoints('EN', appCerts, puntiPerCefr);
+        pt20 = getBestLangPoints('EN', appCerts, SCALE_20);
       }
 
       const l10 = bolliniEntry.lingua_10pt || '';
@@ -350,13 +367,13 @@
         const codes10 = parseLangCodes(l10);
         if (codes10.length > 0) {
           maxLingua = 30;
-          pt10 = Math.max(...codes10.map(code => getBestLangPoints(code, appCerts, scala10)));
+          pt10 = Math.max(...codes10.map(code => getBestLangPoints(code, appCerts, SCALE_10)));
         }
       }
     } else {
       const g1 = rules.filter(r => r.gruppo_req === 1);
       const primaryLang = g1.length > 0 ? g1[0].lingua : 'EN';
-      pt20 = getBestLangPoints(primaryLang, appCerts, puntiPerCefr);
+      pt20 = getBestLangPoints(primaryLang, appCerts, SCALE_20);
     }
 
     const ptLingua = pt20 + pt10;
