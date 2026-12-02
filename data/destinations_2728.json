@@ -49,7 +49,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 4,
       "vinc_1a_vincitori_altrove": 3,
-      "nome_accordo_2627": "Boston University - SECONDO SEMESTRE"
+      "nome_accordo_2627": "Boston University - SECONDO SEMESTRE",
+      "bollino_portale": "ARANCIO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state significative (in media ~4 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Nessuna"
     },
     {
       "rank_preferenza": 1.1,
@@ -94,7 +98,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 5,
       "vinc_1a_vincitori_altrove": 1,
-      "nome_accordo_2627": "Boston University - PRIMO SEMESTRE"
+      "nome_accordo_2627": "Boston University - PRIMO SEMESTRE",
+      "bollino_portale": "ARANCIO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state significative (in media ~4 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Nessuna"
     },
     {
       "rank_preferenza": 2.0,
@@ -139,7 +147,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 8,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "University of New South Wales"
+      "nome_accordo_2627": "University of New South Wales",
+      "bollino_portale": "ROSSO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state molto elevate (in media ~10 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Nessuna"
     },
     {
       "rank_preferenza": 3.0,
@@ -184,7 +196,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": null,
       "vinc_1a_vincitori_altrove": null,
-      "nome_accordo_2627": null
+      "nome_accordo_2627": null,
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "N/A (Scuola Ingegneria: 1 sola lingua 0-20 pt)"
     },
     {
       "rank_preferenza": 4.0,
@@ -229,7 +245,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 4,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "University of British Columbia 55"
+      "nome_accordo_2627": "University of British Columbia 55",
+      "bollino_portale": "ROSSO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state molto elevate (in media ~10 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Nessuna"
     },
     {
       "rank_preferenza": 5.0,
@@ -274,7 +294,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 9,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "The University of Sydney"
+      "nome_accordo_2627": "The University of Sydney",
+      "bollino_portale": "ROSSO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state molto elevate (in media ~10 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Nessuna"
     },
     {
       "rank_preferenza": 6.0,
@@ -319,7 +343,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 5,
       "vinc_1a_vincitori_altrove": 1,
-      "nome_accordo_2627": "Concordia University"
+      "nome_accordo_2627": "Concordia University",
+      "bollino_portale": "ARANCIO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state significative (in media ~4 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Francese"
     },
     {
       "rank_preferenza": 7.0,
@@ -364,7 +392,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 5,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "COIMBRA GROUP SEN - Rijksuniversiteit Groningen - 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2"
+      "nome_accordo_2627": "COIMBRA GROUP SEN - Rijksuniversiteit Groningen - 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2",
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Nessuna (lingua locale non prevista)"
     },
     {
       "rank_preferenza": 8.0,
@@ -409,7 +441,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 14,
       "vinc_1a_vincitori_altrove": 1,
-      "nome_accordo_2627": "Monash University"
+      "nome_accordo_2627": "Monash University",
+      "bollino_portale": "ARANCIO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state significative (in media ~4 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Nessuna"
     },
     {
       "rank_preferenza": 9.0,
@@ -454,7 +490,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 0,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "Rheinische Friedrich-Wilhelms-Universität Bonn - - 0710 - Engineering and engineering trades - PUTTI Mario - ciclo 2"
+      "nome_accordo_2627": "Rheinische Friedrich-Wilhelms-Universität Bonn - - 0710 - Engineering and engineering trades - PUTTI Mario - ciclo 2",
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Inglese / Tedesco",
+      "lingua_10pt": "N/A (Scuola Ingegneria: 1 sola lingua 0-20 pt)"
     },
     {
       "rank_preferenza": 10.0,
@@ -499,7 +539,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 1,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "Association Léonard De Vinci - - 0710 - Engineering and engineering trades - GRASSELLI Martino - ciclo 2"
+      "nome_accordo_2627": "Association Léonard De Vinci - - 0710 - Engineering and engineering trades - GRASSELLI Martino - ciclo 2",
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Inglese / Francese",
+      "lingua_10pt": "N/A (Scuola Ingegneria: 1 sola lingua 0-20 pt)"
     },
     {
       "rank_preferenza": 11.0,
@@ -544,7 +588,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 34,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "COIMBRA GROUP SEN - University of Dublin, Trinity College - - 9999- All areas- ZATTIN Massimiliano - ciclo 1, 2"
+      "nome_accordo_2627": "COIMBRA GROUP SEN - University of Dublin, Trinity College - - 9999- All areas- ZATTIN Massimiliano - ciclo 1, 2",
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Nessuna (lingua locale non prevista)"
     },
     {
       "rank_preferenza": 12.0,
@@ -589,7 +637,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 3,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "Hitotsubashi University"
+      "nome_accordo_2627": "Hitotsubashi University",
+      "bollino_portale": "ROSSO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state molto elevate (in media ~10 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Giapponese"
     },
     {
       "rank_preferenza": 13.0,
@@ -634,7 +686,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 4,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "COIMBRA GROUP SEN - RUPRECHT-KARLS- UNIVERSITAET HEIDELBERG - 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2"
+      "nome_accordo_2627": "COIMBRA GROUP SEN - RUPRECHT-KARLS- UNIVERSITAET HEIDELBERG - 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2",
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Tedesco",
+      "lingua_10pt": "Inglese"
     },
     {
       "rank_preferenza": 14.0,
@@ -679,7 +735,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 0,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "COIMBRA GROUP SEN - UNIVERSITAET ZU KOLN- 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2"
+      "nome_accordo_2627": "COIMBRA GROUP SEN - UNIVERSITAET ZU KOLN- 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2",
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Tedesco",
+      "lingua_10pt": "Inglese"
     },
     {
       "rank_preferenza": 15.0,
@@ -724,7 +784,11 @@
       "non_idonei_codice_2a": 2,
       "multi_bando_1a": 1,
       "vinc_1a_vincitori_altrove": 1,
-      "nome_accordo_2627": "Universidad Polit.de Catalunya - ETSECCPB - 0732 - Building and civil engineering - PERUZZO Paolo - ciclo 1, 2"
+      "nome_accordo_2627": "Universidad Polit.de Catalunya - ETSECCPB - 0732 - Building and civil engineering - PERUZZO Paolo - ciclo 1, 2",
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Inglese / Spagnolo",
+      "lingua_10pt": "N/A (Scuola Ingegneria: 1 sola lingua 0-20 pt)"
     },
     {
       "rank_preferenza": 15.1,
@@ -769,7 +833,11 @@
       "non_idonei_codice_2a": 2,
       "multi_bando_1a": 2,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "Universidad Polit.de Catalunya - ETSECCPB - 0732 - Building and civil engineering - PELLEGRINO Carlo - ciclo 1, 2"
+      "nome_accordo_2627": "Universidad Polit.de Catalunya - ETSECCPB - 0732 - Building and civil engineering - PELLEGRINO Carlo - ciclo 1, 2",
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Inglese / Spagnolo",
+      "lingua_10pt": "N/A (Scuola Ingegneria: 1 sola lingua 0-20 pt)"
     },
     {
       "rank_preferenza": 16.0,
@@ -814,7 +882,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 4,
       "vinc_1a_vincitori_altrove": 1,
-      "nome_accordo_2627": "COIMBRA GROUP SEN - UNIVERZITA KARLOVA - - 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2"
+      "nome_accordo_2627": "COIMBRA GROUP SEN - UNIVERZITA KARLOVA - - 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2",
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Ceco (se previsto da criteri Ateneo)"
     },
     {
       "rank_preferenza": 17.0,
@@ -859,7 +931,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 6,
       "vinc_1a_vincitori_altrove": 1,
-      "nome_accordo_2627": "COIMBRA GROUP SEN - EOTVOS LORAND TUDOMANYEGYETEM - - 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2"
+      "nome_accordo_2627": "COIMBRA GROUP SEN - EOTVOS LORAND TUDOMANYEGYETEM - - 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2",
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Ungherese (se previsto da criteri Ateneo)"
     },
     {
       "rank_preferenza": 18.0,
@@ -904,7 +980,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 1,
       "vinc_1a_vincitori_altrove": 1,
-      "nome_accordo_2627": "COIMBRA GROUP SEN - Université de Genève - 9999- All areas - ZATTIN Massimiliano - cilco 1, 2"
+      "nome_accordo_2627": "COIMBRA GROUP SEN - Université de Genève - 9999- All areas - ZATTIN Massimiliano - cilco 1, 2",
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Francese",
+      "lingua_10pt": "Inglese"
     },
     {
       "rank_preferenza": 19.0,
@@ -949,7 +1029,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": null,
       "vinc_1a_vincitori_altrove": null,
-      "nome_accordo_2627": null
+      "nome_accordo_2627": null,
+      "bollino_portale": null,
+      "bollino_descrizione_portale": null,
+      "lingua_20pt": null,
+      "lingua_10pt": null
     },
     {
       "rank_preferenza": 101.0,
@@ -994,7 +1078,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": null,
       "vinc_1a_vincitori_altrove": null,
-      "nome_accordo_2627": null
+      "nome_accordo_2627": null,
+      "bollino_portale": null,
+      "bollino_descrizione_portale": null,
+      "lingua_20pt": null,
+      "lingua_10pt": null
     },
     {
       "rank_preferenza": 102.0,
@@ -1039,7 +1127,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 2,
       "vinc_1a_vincitori_altrove": 2,
-      "nome_accordo_2627": "COIMBRA GROUP SEN - Julius-Maximilians- Universität Würzburg - - 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2"
+      "nome_accordo_2627": "COIMBRA GROUP SEN - Julius-Maximilians- Universität Würzburg - - 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2",
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Tedesco",
+      "lingua_10pt": "Inglese"
     },
     {
       "rank_preferenza": 103.0,
@@ -1084,7 +1176,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": null,
       "vinc_1a_vincitori_altrove": null,
-      "nome_accordo_2627": null
+      "nome_accordo_2627": null,
+      "bollino_portale": "NUOVA_ATTIVAZIONE",
+      "bollino_descrizione_portale": "IT Accordo di nuova attivazione. Non è possibile fornire indicazioni sul livello di competitività.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Nessuna"
     },
     {
       "rank_preferenza": 104.0,
@@ -1129,7 +1225,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 7,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "Nagoya University"
+      "nome_accordo_2627": "Nagoya University",
+      "bollino_portale": "ROSSO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state molto elevate (in media ~10 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Giapponese"
     },
     {
       "rank_preferenza": 105.0,
@@ -1174,7 +1274,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 0,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "National Yang Ming Chiao Tung University - Dept. DEI - ZERO GRANT"
+      "nome_accordo_2627": "National Yang Ming Chiao Tung University - Dept. DEI - ZERO GRANT",
+      "bollino_portale": "NUOVA_ATTIVAZIONE",
+      "bollino_descrizione_portale": "IT Accordo di nuova attivazione. Non è possibile fornire indicazioni sul livello di competitività.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Nessuna"
     },
     {
       "rank_preferenza": 106.0,
@@ -1219,7 +1323,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": null,
       "vinc_1a_vincitori_altrove": null,
-      "nome_accordo_2627": null
+      "nome_accordo_2627": null,
+      "bollino_portale": "NUOVA_ATTIVAZIONE",
+      "bollino_descrizione_portale": "IT Accordo di nuova attivazione. Non è possibile fornire indicazioni sul livello di competitività.",
+      "lingua_20pt": "Spagnolo",
+      "lingua_10pt": "Inglese"
     },
     {
       "rank_preferenza": 107.0,
@@ -1264,7 +1372,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 3,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "PONTIFICIA UNIVERSIDAD CATOLICA DE CHILE"
+      "nome_accordo_2627": "PONTIFICIA UNIVERSIDAD CATOLICA DE CHILE",
+      "bollino_portale": "ARANCIO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state significative (in media ~4 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Spagnolo",
+      "lingua_10pt": "Inglese"
     },
     {
       "rank_preferenza": 108.0,
@@ -1309,7 +1421,11 @@
       "non_idonei_codice_2a": 2,
       "multi_bando_1a": null,
       "vinc_1a_vincitori_altrove": null,
-      "nome_accordo_2627": null
+      "nome_accordo_2627": null,
+      "bollino_portale": "VERDE",
+      "bollino_descrizione_portale": "Partner information",
+      "lingua_20pt": "Portoghese",
+      "lingua_10pt": "Inglese"
     },
     {
       "rank_preferenza": 109.0,
@@ -1354,7 +1470,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 3,
       "vinc_1a_vincitori_altrove": 1,
-      "nome_accordo_2627": "Renmin University of China"
+      "nome_accordo_2627": "Renmin University of China",
+      "bollino_portale": "ARANCIO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state significative (in media ~4 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Cinese"
     },
     {
       "rank_preferenza": 110.0,
@@ -1399,7 +1519,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 7,
       "vinc_1a_vincitori_altrove": 1,
-      "nome_accordo_2627": "STELLENBOSCH UNIVERSITY 55 sia modificato integralmente/on condition that Attachme 2: Corso di Laurea Magistrale; ciclo 3: Dottorato; 2: Master's degree; cycle 3: Phd"
+      "nome_accordo_2627": "STELLENBOSCH UNIVERSITY 55 sia modificato integralmente/on condition that Attachme 2: Corso di Laurea Magistrale; ciclo 3: Dottorato; 2: Master's degree; cycle 3: Phd",
+      "bollino_portale": "ARANCIO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state significative (in media ~4 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Nessuna"
     },
     {
       "rank_preferenza": 111.0,
@@ -1444,7 +1568,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": null,
       "vinc_1a_vincitori_altrove": null,
-      "nome_accordo_2627": null
+      "nome_accordo_2627": null,
+      "bollino_portale": "NUOVA_ATTIVAZIONE",
+      "bollino_descrizione_portale": "IT Accordo di nuova attivazione. Non è possibile fornire indicazioni sul livello di competitività.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Coreano"
     },
     {
       "rank_preferenza": 112.0,
@@ -1489,7 +1617,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": null,
       "vinc_1a_vincitori_altrove": null,
-      "nome_accordo_2627": null
+      "nome_accordo_2627": null,
+      "bollino_portale": "NUOVA_ATTIVAZIONE",
+      "bollino_descrizione_portale": "IT Accordo di nuova attivazione. Non è possibile fornire indicazioni sul livello di competitività.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Nessuna"
     },
     {
       "rank_preferenza": 113.0,
@@ -1534,7 +1666,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 6,
       "vinc_1a_vincitori_altrove": 3,
-      "nome_accordo_2627": "UNIVERSIDAD DIEGO PORTALES"
+      "nome_accordo_2627": "UNIVERSIDAD DIEGO PORTALES",
+      "bollino_portale": "ARANCIO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state significative (in media ~4 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Spagnolo",
+      "lingua_10pt": "Inglese"
     },
     {
       "rank_preferenza": 114.0,
@@ -1579,7 +1715,11 @@
       "non_idonei_codice_2a": 4,
       "multi_bando_1a": 0,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "Universidad Nacional de Cuyo - PRIMO SEMESTRE"
+      "nome_accordo_2627": "Universidad Nacional de Cuyo - PRIMO SEMESTRE",
+      "bollino_portale": "VERDE",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni i posti disponibili sono stati superiori alle candidature idonee (posti mai esauriti). Non sono considerate le candidature non idonee.",
+      "lingua_20pt": "Spagnolo",
+      "lingua_10pt": "Inglese"
     },
     {
       "rank_preferenza": 115.0,
@@ -1624,7 +1764,11 @@
       "non_idonei_codice_2a": 4,
       "multi_bando_1a": 0,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "Universidad Nacional de Cuyo - PRIMO SEMESTRE"
+      "nome_accordo_2627": "Universidad Nacional de Cuyo - PRIMO SEMESTRE",
+      "bollino_portale": "VERDE",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni i posti disponibili sono stati superiori alle candidature idonee (posti mai esauriti). Non sono considerate le candidature non idonee.",
+      "lingua_20pt": "Spagnolo",
+      "lingua_10pt": "Inglese"
     },
     {
       "rank_preferenza": 116.0,
@@ -1669,7 +1813,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 2,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "UNIVERSIDAD NACIONAL DE SAN MARTIN"
+      "nome_accordo_2627": "UNIVERSIDAD NACIONAL DE SAN MARTIN",
+      "bollino_portale": "ARANCIO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state significative (in media ~4 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Spagnolo",
+      "lingua_10pt": "Inglese"
     },
     {
       "rank_preferenza": 117.0,
@@ -1714,7 +1862,11 @@
       "non_idonei_codice_2a": 2,
       "multi_bando_1a": null,
       "vinc_1a_vincitori_altrove": null,
-      "nome_accordo_2627": null
+      "nome_accordo_2627": null,
+      "bollino_portale": "VERDE",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni i posti disponibili sono stati superiori alle candidature idonee (posti mai esauriti). Non sono considerate le candidature non idonee.",
+      "lingua_20pt": "Portoghese",
+      "lingua_10pt": "Inglese"
     },
     {
       "rank_preferenza": 118.0,
@@ -1759,7 +1911,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": null,
       "vinc_1a_vincitori_altrove": null,
-      "nome_accordo_2627": null
+      "nome_accordo_2627": null,
+      "bollino_portale": "NUOVA_ATTIVAZIONE",
+      "bollino_descrizione_portale": "IT Accordo di nuova attivazione. Non è possibile fornire indicazioni sul livello di competitività.",
+      "lingua_20pt": "Portoghese",
+      "lingua_10pt": "Inglese"
     },
     {
       "rank_preferenza": 119.0,
@@ -1804,7 +1960,11 @@
       "non_idonei_codice_2a": 2,
       "multi_bando_1a": 0,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "Universidade de Sao Paulo"
+      "nome_accordo_2627": "Universidade de Sao Paulo",
+      "bollino_portale": "VERDE",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni i posti disponibili sono stati superiori alle candidature idonee (posti mai esauriti). Non sono considerate le candidature non idonee.",
+      "lingua_20pt": "Portoghese",
+      "lingua_10pt": "Inglese"
     },
     {
       "rank_preferenza": 120.0,
@@ -1849,7 +2009,11 @@
       "non_idonei_codice_2a": 1,
       "multi_bando_1a": 0,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "Universidade do Estado da Bahia"
+      "nome_accordo_2627": "Universidade do Estado da Bahia",
+      "bollino_portale": "VERDE",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni i posti disponibili sono stati superiori alle candidature idonee (posti mai esauriti). Non sono considerate le candidature non idonee.",
+      "lingua_20pt": "Portoghese",
+      "lingua_10pt": "Inglese"
     },
     {
       "rank_preferenza": 121.0,
@@ -1894,7 +2058,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 0,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "UNIVERSIDADE FEDERAL DO RIO DE JANEIRO"
+      "nome_accordo_2627": "UNIVERSIDADE FEDERAL DO RIO DE JANEIRO",
+      "bollino_portale": "VERDE",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni i posti disponibili sono stati superiori alle candidature idonee (posti mai esauriti). Non sono considerate le candidature non idonee.",
+      "lingua_20pt": "Portoghese",
+      "lingua_10pt": "Inglese"
     },
     {
       "rank_preferenza": 122.0,
@@ -1939,7 +2107,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 0,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "COIMBRA GROUP SEN - UNIVERSITATEA ALEXANDRU IOAN CUZA DIN IASI - - 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2"
+      "nome_accordo_2627": "COIMBRA GROUP SEN - UNIVERSITATEA ALEXANDRU IOAN CUZA DIN IASI - - 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2",
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Rumeno (se previsto da criteri Ateneo)"
     },
     {
       "rank_preferenza": 123.0,
@@ -1984,7 +2156,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 2,
       "vinc_1a_vincitori_altrove": 0,
-      "nome_accordo_2627": "COIMBRA GROUP SEN - Université de Poitiers - 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2"
+      "nome_accordo_2627": "COIMBRA GROUP SEN - Université de Poitiers - 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2",
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Francese",
+      "lingua_10pt": "Inglese"
     },
     {
       "rank_preferenza": 124.0,
@@ -2029,7 +2205,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 5,
       "vinc_1a_vincitori_altrove": 1,
-      "nome_accordo_2627": "Université Internationale de Rabat"
+      "nome_accordo_2627": "Université Internationale de Rabat",
+      "bollino_portale": "ARANCIO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state significative (in media ~4 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Francese"
     },
     {
       "rank_preferenza": 125.0,
@@ -2074,7 +2254,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 3,
       "vinc_1a_vincitori_altrove": 2,
-      "nome_accordo_2627": "UNIVERSITI SAINS MALAYSIA"
+      "nome_accordo_2627": "UNIVERSITI SAINS MALAYSIA",
+      "bollino_portale": "VERDE",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni i posti disponibili sono stati superiori alle candidature idonee (posti mai esauriti). Non sono considerate le candidature non idonee.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Nessuna"
     },
     {
       "rank_preferenza": 126.0,
@@ -2119,7 +2303,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": null,
       "vinc_1a_vincitori_altrove": null,
-      "nome_accordo_2627": null
+      "nome_accordo_2627": null,
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Bosniaco/Serbo (eventuale bonus)"
     },
     {
       "rank_preferenza": 127.0,
@@ -2164,7 +2352,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": null,
       "vinc_1a_vincitori_altrove": null,
-      "nome_accordo_2627": null
+      "nome_accordo_2627": null,
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Nessuna"
     },
     {
       "rank_preferenza": 128.0,
@@ -2209,7 +2401,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 5,
       "vinc_1a_vincitori_altrove": 1,
-      "nome_accordo_2627": "University of Seoul - PRIMO SEMESTRE"
+      "nome_accordo_2627": "University of Seoul - PRIMO SEMESTRE",
+      "bollino_portale": "ROSSO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state molto elevate (in media ~10 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Coreano"
     },
     {
       "rank_preferenza": 129.0,
@@ -2254,7 +2450,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 3,
       "vinc_1a_vincitori_altrove": 1,
-      "nome_accordo_2627": "University of Seoul - SECONDO SEMESTRE"
+      "nome_accordo_2627": "University of Seoul - SECONDO SEMESTRE",
+      "bollino_portale": "ARANCIO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state significative (in media ~4 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Coreano"
     },
     {
       "rank_preferenza": 130.0,
@@ -2299,7 +2499,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 4,
       "vinc_1a_vincitori_altrove": 1,
-      "nome_accordo_2627": "COIMBRA GROUP SEN - UNIWERSYTET JAGIELLONSKI - 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2"
+      "nome_accordo_2627": "COIMBRA GROUP SEN - UNIWERSYTET JAGIELLONSKI - 9999- All areas - ZATTIN Massimiliano - ciclo 1, 2",
+      "bollino_portale": "N/A_NO_ULISSE",
+      "bollino_descrizione_portale": "Indicatore bollino presente sul portale solo per il Bando Ulisse.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Polacco (se previsto da criteri Ateneo)"
     },
     {
       "rank_preferenza": 131.0,
@@ -2344,7 +2548,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": 4,
       "vinc_1a_vincitori_altrove": 2,
-      "nome_accordo_2627": "Waseda University"
+      "nome_accordo_2627": "Waseda University",
+      "bollino_portale": "ARANCIO",
+      "bollino_descrizione_portale": "IT: Negli ultimi 3 anni le candidature idonee sono state significative (in media ~4 per posto). Non sono considerate le numerose candidature non idonee.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Giapponese"
     },
     {
       "rank_preferenza": 132.0,
@@ -2389,7 +2597,11 @@
       "non_idonei_codice_2a": 0,
       "multi_bando_1a": null,
       "vinc_1a_vincitori_altrove": null,
-      "nome_accordo_2627": null
+      "nome_accordo_2627": null,
+      "bollino_portale": "NUOVA_ATTIVAZIONE",
+      "bollino_descrizione_portale": "IT Accordo di nuova attivazione. Non è possibile fornire indicazioni sul livello di competitività.",
+      "lingua_20pt": "Inglese",
+      "lingua_10pt": "Coreano"
     }
   ]
 }

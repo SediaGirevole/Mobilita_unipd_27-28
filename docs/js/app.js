@@ -204,6 +204,7 @@
     dests: [],
     reqs: [],
     bandiRegole: null,
+    bolliniMap: new Map(),
     profile: loadProfile(),
     tiers: {},
     opts: loadOpts(),
@@ -225,7 +226,8 @@
   function recomputeEvaluations() {
     state.evalMap.clear();
     state.dests.forEach(d => {
-      const ev = window.UnipdEvaluator.evaluateDestination(d, state.reqs, state.profile, state.bandiRegole);
+      const bEntry = state.bolliniMap.get(d.portale_idx) || null;
+      const ev = window.UnipdEvaluator.evaluateDestination(d, state.reqs, state.profile, state.bandiRegole, bEntry);
       state.evalMap.set(d.portale_idx, ev);
     });
   }
@@ -479,14 +481,27 @@
 
     document.getElementById('explorer-count').textContent = `Mostrate ${filtered.length} di ${state.dests.length} sedi`;
 
+    const bollinoBadgeHtml = bEntry => {
+      if (!bEntry || !bEntry.bollino_portale || bEntry.bollino_portale === 'N/A_NO_ULISSE') return '';
+      const bp = bEntry.bollino_portale;
+      const desc = escapeHtml(bEntry.bollino_descrizione_portale || '');
+      if (bp === 'VERDE') return `<div><span class="bollino-pill bollino-verde" title="${desc}"><span class="bollino-dot"></span>Bollino Verde</span></div>`;
+      if (bp === 'ARANCIO') return `<div><span class="bollino-pill bollino-arancio" title="${desc}"><span class="bollino-dot"></span>Bollino Arancio</span></div>`;
+      if (bp === 'ROSSO') return `<div><span class="bollino-pill bollino-rosso" title="${desc}"><span class="bollino-dot"></span>Bollino Rosso</span></div>`;
+      if (bp === 'NUOVA_ATTIVAZIONE') return `<div><span class="bollino-pill bollino-nuova" title="${desc}"><span class="bollino-dot"></span>Nuova attivazione</span></div>`;
+      return '';
+    };
+
     const tbody = document.getElementById('explorer-tbody');
     tbody.innerHTML = filtered.map(d => {
       const ev = state.evalMap.get(d.portale_idx);
+      const bEntry = state.bolliniMap.get(d.portale_idx);
       const userTier = state.tiers[d.portale_idx] || 'Non valutata';
       const r26 = d.r_domanda_1a != null ? `${d.r_domanda_1a}x` : 'Nuovo';
       const r27 = d.r_2728_proiettato != null ? `${d.r_2728_proiettato}x` : 'N/D';
       const subInfo = d.subentrati_vinc > 0 ? ` · ${d.subentrati_vinc} sub.` : '';
       const p2aInfo = d.posti_2a > 0 ? ` · ${d.posti_2a} in 2ª` : '';
+      const langBreak = ev.max_lingua_sede === 30 ? ` (${ev.pt_20}+${ev.pt_10})` : '';
 
       return `
         <tr>
@@ -500,7 +515,7 @@
             <div class="reason-text">${escapeHtml(ev.motivo)}</div>
           </td>
           <td class="mono">
-            <strong>${ev.pt_lingua}/${ev.max_lingua_sede}</strong>
+            <strong>${ev.pt_lingua}/${ev.max_lingua_sede}</strong><span style="font-size:11px;color:var(--muted);">${langBreak}</span>
             <div class="dest-meta">Gap: ${ev.gap_linguistico} pt</div>
           </td>
           <td class="mono">
@@ -510,6 +525,7 @@
           <td class="mono">
             ${r26} &rarr; <strong>${r27}</strong>
             <div class="dest-meta">${escapeHtml(subInfo + p2aInfo) || 'Nessun subentro'}</div>
+            ${bollinoBadgeHtml(bEntry)}
           </td>
           <td>${accessBadgeHtml(ev.accessibilita)}</td>
           <td>
@@ -525,7 +541,7 @@
   }
 
   function renderWhatIf() {
-    const results = window.UnipdEvaluator.runWhatIfAnalysis(state.dests, state.reqs, state.profile, state.bandiRegole);
+    const results = window.UnipdEvaluator.runWhatIfAnalysis(state.dests, state.reqs, state.profile, state.bandiRegole, state.bolliniMap);
     document.getElementById('whatif-grid').innerHTML = results.map(r => {
       const unlockedText = r.unlocked.length > 0
         ? `+${r.unlocked.length} sbloccate: ${r.unlocked.slice(0, 5).map(escapeHtml).join(', ')}${r.unlocked.length > 5 ? ` (+${r.unlocked.length - 5} altre)` : ''}`
@@ -1053,15 +1069,21 @@
   }
 
   async function init() {
-    const [destRes, langRes, bandiRes] = await Promise.all([
+    const [destRes, langRes, bandiRes, bolliniRes] = await Promise.all([
       fetch('data/destinations_2728.json'),
       fetch('data/requisiti_linguistici_dettaglio.json'),
-      fetch('data/bandi_e_regole_unipd.json')
+      fetch('data/bandi_e_regole_unipd.json'),
+      fetch('data/bollini_e_lingue_punteggi.json')
     ]);
 
     const destJson = await destRes.json();
     const langJson = await langRes.json();
     state.bandiRegole = await bandiRes.json();
+    const bolliniList = await bolliniRes.json();
+    state.bolliniMap = new Map();
+    if (Array.isArray(bolliniList)) {
+      bolliniList.forEach(b => state.bolliniMap.set(b.portale_idx, b));
+    }
     state.dests = destJson.destinazioni || [];
     state.reqs = langJson.requisiti || [];
     state.tiers = loadTiers(state.dests);

@@ -1065,6 +1065,40 @@ tbody td {
   margin-top: 0;
 }
 
+/* Bollino Portale UNIPD (solo Ulisse) */
+.bollino-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  margin-top: 3px;
+  cursor: help;
+}
+
+.bollino-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.bollino-verde { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+.bollino-verde .bollino-dot { background: #10b981; }
+
+.bollino-arancio { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+.bollino-arancio .bollino-dot { background: #f97316; }
+
+.bollino-rosso { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+.bollino-rosso .bollino-dot { background: #ef4444; }
+
+.bollino-nuova { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+.bollino-nuova .bollino-dot { background: #64748b; }
+
 .hidden {
   display: none !important;
 }

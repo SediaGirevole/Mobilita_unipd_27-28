@@ -269,12 +269,54 @@
     return { ok: false, reason: `Richiede ${rule.tipo_certificato} ${reqStr}`.trim() };
   }
 
-  function computeLanguageScore(dest, rules, profile, bandiRegole) {
+  const LANG_NAME_TO_CODE = {
+    'Inglese': 'EN',
+    'Francese': 'FR',
+    'Tedesco': 'DE',
+    'Spagnolo': 'ES',
+    'Portoghese': 'PT',
+    'Giapponese': 'JP',
+    'Coreano': 'KR',
+    'Cinese': 'ZH'
+  };
+
+  function parseLangCodes(str) {
+    if (!str) return [];
+    const codes = [];
+    for (const [name, code] of Object.entries(LANG_NAME_TO_CODE)) {
+      if (str.includes(name)) codes.push(code);
+    }
+    return codes;
+  }
+
+  function getBestLangPoints(langCode, appCerts, scaleMap) {
+    let best = 0;
+    for (const c of appCerts) {
+      if (c.lang !== langCode) continue;
+      let pt = 0;
+      if (langCode === 'EN') {
+        const cefr = mapEnglishCertToCefr(c);
+        pt = scaleMap[cefr] || 0;
+      } else if (['FR', 'DE', 'ES', 'PT'].includes(langCode)) {
+        pt = scaleMap[c.cefr] || 0;
+      } else if (langCode === 'JP') {
+        if (c.cefr === 'N1' || c.cefr === 'N2') pt = scaleMap.C1 || 0;
+      } else if (langCode === 'KR') {
+        if (c.type === 'PROF_REPORT' || (Number(c.overall) || 0) >= 4) pt = scaleMap.C1 || 0;
+      } else if (langCode === 'ZH') {
+        if ((Number(c.overall) || 0) >= 5) pt = scaleMap.C1 || 0;
+      }
+      if (pt > best) best = pt;
+    }
+    return best;
+  }
+
+  function computeLanguageScore(dest, rules, profile, bandiRegole, bolliniEntry) {
     const bandoKey = dest.programma_db;
     const bandoInfo = (bandiRegole && bandiRegole.bandi && bandiRegole.bandi[bandoKey]) || {};
     const scala = bandoInfo.scala_punteggio_lingua || {};
-    const maxLingua = scala.max_lingua_principale || 20;
     const puntiPerCefr = scala.punti_per_cefr || { Nessuno: 0, B1: 8, B2: 16, C1: 20, C2: 20 };
+    const scala10 = scala.punti_lingua_bonus_inglese_su_sedi_non_en || { Nessuno: 0, B1: 6, B2: 8, C1: 10, C2: 10 };
 
     // Solo certificati posseduti o entro la domanda danno punteggio in graduatoria UNIPD
     const appCerts = getCertificationsList(profile).filter(c => c.timing !== 'before_departure');
@@ -290,45 +332,39 @@
       }
     }
 
-    const g1 = rules.filter(r => r.gruppo_req === 1);
-    const primaryLang = g1.length > 0 ? g1[0].lingua : 'EN';
+    let pt20 = 0;
+    let pt10 = 0;
+    let maxLingua = scala.max_lingua_principale || 20;
 
-    let ptLingua = 0;
+    if (bolliniEntry) {
+      const codes20 = parseLangCodes(bolliniEntry.lingua_20pt);
+      if (codes20.length > 0) {
+        pt20 = Math.max(...codes20.map(code => getBestLangPoints(code, appCerts, puntiPerCefr)));
+      } else {
+        pt20 = getBestLangPoints('EN', appCerts, puntiPerCefr);
+      }
 
-    if (primaryLang !== 'EN' && bandoKey === 'Erasmus_Ateneo') {
-      const reqLocalCefr = g1[0].livello_cefr || 'B1';
-      const localCerts = appCerts.filter(c => c.lang === primaryLang);
-      let bestLocalCefr = 'Nessuno';
-      let bestLocalRank = 0;
-      for (const c of localCerts) {
-        const r = CEFR_ORDER[c.cefr] || 0;
-        if (r > bestLocalRank) {
-          bestLocalRank = r;
-          bestLocalCefr = c.cefr;
+      const l10 = bolliniEntry.lingua_10pt || '';
+      const isOptionalOther = l10.includes('se previsto') || l10.includes('eventuale') || l10.startsWith('Nessuna') || l10.startsWith('N/A');
+      if (!isOptionalOther) {
+        const codes10 = parseLangCodes(l10);
+        if (codes10.length > 0) {
+          maxLingua = 30;
+          pt10 = Math.max(...codes10.map(code => getBestLangPoints(code, appCerts, scala10)));
         }
       }
-      if (cefrAtLeast(bestLocalCefr, reqLocalCefr)) {
-        ptLingua = puntiPerCefr[bestLocalCefr] || 0;
-      } else {
-        const bonusEn = scala.punti_lingua_bonus_inglese_su_sedi_non_en || { B1: 6, B2: 8, C1: 10, C2: 10 };
-        ptLingua = bonusEn[bestEnCefr] || 0;
-      }
-    } else if (primaryLang !== 'EN') {
-      const localCerts = appCerts.filter(c => c.lang === primaryLang);
-      let localPt = 0;
-      for (const c of localCerts) {
-        if (primaryLang === 'JP' && (c.cefr === 'N2' || c.cefr === 'N1')) localPt = Math.max(localPt, 20);
-        else if (['FR', 'DE', 'ES', 'PT'].includes(primaryLang)) localPt = Math.max(localPt, puntiPerCefr[c.cefr] || 0);
-      }
-      const enPt = puntiPerCefr[bestEnCefr] || 0;
-      ptLingua = Math.max(localPt, enPt);
     } else {
-      ptLingua = puntiPerCefr[bestEnCefr] || 0;
+      const g1 = rules.filter(r => r.gruppo_req === 1);
+      const primaryLang = g1.length > 0 ? g1[0].lingua : 'EN';
+      pt20 = getBestLangPoints(primaryLang, appCerts, puntiPerCefr);
     }
 
+    const ptLingua = pt20 + pt10;
     const gapLinguistico = Math.max(0, maxLingua - ptLingua);
     return {
       pt_lingua: ptLingua,
+      pt_20: pt20,
+      pt_10: pt10,
       max_lingua_sede: maxLingua,
       gap_linguistico: gapLinguistico,
       en_cefr: bestEnCefr
@@ -358,7 +394,7 @@
     return 'Contesa';
   }
 
-  function evaluateDestination(dest, allReqs, profile, bandiRegole) {
+  function evaluateDestination(dest, allReqs, profile, bandiRegole, bolliniEntry) {
     const rules = allReqs.filter(r => r.agreement_idx === dest.portale_idx);
 
     // Su Erasmus Ingegneria il certificato è opzionale in domanda e richiesto eventualmente post-selezione prima della partenza
@@ -373,7 +409,7 @@
       )
     }));
 
-    const langScore = computeLanguageScore(dest, rules, profile, bandiRegole);
+    const langScore = computeLanguageScore(dest, rules, profile, bandiRegole, bolliniEntry);
 
     if (dest.posti_lm_2728 === 0) {
       return {
@@ -492,10 +528,11 @@
     { id: 'DET_130', label: 'Duolingo DET 130 (min 120)', cert: { lang: 'EN', type: 'DET', overall: 130, minSection: 120, timing: 'by_deadline', validUnder2Years: true, isOnlineTest: false } }
   ];
 
-  function runWhatIfAnalysis(dests, allReqs, currentProfile, bandiRegole) {
+  function runWhatIfAnalysis(dests, allReqs, currentProfile, bandiRegole, bolliniMap) {
     const baseEval = new Map();
     dests.forEach(d => {
-      baseEval.set(d.portale_idx, evaluateDestination(d, allReqs, currentProfile, bandiRegole));
+      const bEntry = bolliniMap ? bolliniMap.get(d.portale_idx) : null;
+      baseEval.set(d.portale_idx, evaluateDestination(d, allReqs, currentProfile, bandiRegole, bEntry));
     });
 
     const baseCerts = getCertificationsList(currentProfile);
@@ -509,7 +546,8 @@
       let totalSi = 0;
 
       dests.forEach(d => {
-        const res = evaluateDestination(d, allReqs, simProfile, bandiRegole);
+        const bEntry = bolliniMap ? bolliniMap.get(d.portale_idx) : null;
+        const res = evaluateDestination(d, allReqs, simProfile, bandiRegole, bEntry);
         if (res.stato === 'SI') totalSi++;
         const base = baseEval.get(d.portale_idx);
         if (base.stato !== 'SI' && res.stato === 'SI') {
