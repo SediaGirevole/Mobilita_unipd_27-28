@@ -466,7 +466,19 @@
         motivo: '0 posti LM (solo First cycle/Bachelor)',
         ruleResults,
         ...langScore,
-        accessibilita: 'Non idonea'
+        accessibilita: 'Non idonea',
+        boostedByBonus: false
+      };
+    }
+
+    if (dest.codice_sede === 'F PARIS270' && profile && profile.curriculum === 'MMES') {
+      return {
+        stato: 'NO',
+        motivo: 'Riservato a Financial Engineering (non ammesso per Mathematical Modelling for Engineering and Science)',
+        ruleResults,
+        ...langScore,
+        accessibilita: 'Non idonea',
+        boostedByBonus: false
       };
     }
 
@@ -589,6 +601,7 @@
 
     return WHATIF_SCENARIOS.map(sc => {
       const simProfile = {
+        curriculum: currentProfile.curriculum,
         certifications: [...baseCerts, sc.cert]
       };
       const unlocked = [];

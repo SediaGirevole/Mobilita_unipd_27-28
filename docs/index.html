@@ -84,23 +84,32 @@
       </div>
     </section>
 
-    <!-- Profilo Linguistico Utente (Multi-certificazione) -->
-    <section class="profile-card" aria-label="Profilo linguistico personale">
+    <!-- Profilo Linguistico & Curriculum Utente -->
+    <section class="profile-card" aria-label="Profilo personale">
       <div class="profile-header" id="profile-toggle">
         <div class="profile-header-left">
-          <span class="profile-title">Certificazioni Linguistiche</span>
+          <span class="profile-title">Profilo Personale (Curriculum &amp; Certificazioni)</span>
           <div class="profile-summary-pills" id="profile-summary-pills"></div>
         </div>
         <button type="button" class="btn btn-sm" id="btn-toggle-profile">Nascondi pannello</button>
       </div>
 
       <div class="profile-body-stack" id="profile-body">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <p style="margin:0;font-size:12.5px;color:var(--text-secondary);">
-            Inserisci una o più certificazioni e indica la tempistica: solo <strong>Erasmus+ Ingegneria</strong> (post-selezione) ammette certificati conseguiti <em>prima della partenza</em> (0 pt in domanda); <strong>Ulisse</strong> e <strong>Ateneo</strong> li richiedono già alla domanda.
-          </p>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;">
+          <div class="field" style="min-width:290px;max-width:440px;">
+            <label for="user-curriculum">Curriculum LM Mathematical Engineering (IN2939)</label>
+            <select id="user-curriculum">
+              <option value="ALL">Non specificato (mostra tutti i flussi)</option>
+              <option value="FE">Financial Engineering</option>
+              <option value="MMES">Mathematical Modelling for Engineering and Science</option>
+            </select>
+          </div>
           <button type="button" class="btn btn-primary btn-sm" id="btn-add-cert">+ Aggiungi certificazione</button>
         </div>
+
+        <p style="margin:0;font-size:12.5px;color:var(--text-secondary);">
+          Inserisci una o più certificazioni e indica la tempistica: solo <strong>Erasmus+ Ingegneria</strong> (post-selezione) ammette certificati conseguiti <em>dopo la candidatura</em> (0 pt in domanda); <strong>Ulisse</strong> e <strong>Ateneo</strong> li richiedono già alla domanda. <strong>ESILV (Parigi)</strong> è riservato al curriculum <em>Financial Engineering</em>.
+        </p>
 
         <div class="cert-list" id="cert-list"></div>
       </div>

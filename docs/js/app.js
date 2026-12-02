@@ -110,6 +110,7 @@
 
   function defaultProfile() {
     return {
+      curriculum: 'ALL',
       certifications: [makeCert({ lang: 'EN', type: 'CLA_TAL', cefr: 'B2', timing: 'by_deadline' })]
     };
   }
@@ -120,6 +121,7 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.certifications)) {
+          parsed.curriculum = parsed.curriculum || 'ALL';
           parsed.certifications = parsed.certifications.map(c => ({
             ...c,
             timing: c.timing === 'before_departure' ? 'before_departure' : 'by_deadline'
@@ -234,28 +236,36 @@
   }
 
   function renderProfileSummaryPills() {
+    const currEl = document.getElementById('user-curriculum');
+    if (currEl) currEl.value = state.profile.curriculum || 'ALL';
+
     const certs = state.profile.certifications || [];
-    if (certs.length === 0) {
-      document.getElementById('profile-summary-pills').innerHTML =
-        '<span class="summary-pill">Nessuna certificazione inserita</span>';
-      return;
+    const pills = [];
+    if (state.profile.curriculum === 'FE') {
+      pills.push('<span class="summary-pill">Financial Engineering</span>');
+    } else if (state.profile.curriculum === 'MMES') {
+      pills.push('<span class="summary-pill">Math Modelling (MMES)</span>');
     }
 
-    const pills = certs.map(c => {
-      let desc = '';
-      if (c.type === 'CLA_TAL' || c.type === 'CEFR_UNIPD' || c.type === 'JLPT') {
-        desc = `${c.lang} ${c.cefr}`;
-      } else if (c.type === 'IELTS_ACADEMIC' || c.type === 'TOEFL_IBT' || c.type === 'TOEFL_2026') {
-        const minS = Math.min(c.reading || 0, c.listening || 0, c.writing || 0, c.speaking || 0);
-        desc = `${c.type.replace('_', ' ')} ${c.overall} (min ${minS})`;
-      } else if (c.type === 'DET' || c.type === 'CAMBRIDGE' || c.type === 'PTE_ACADEMIC') {
-        desc = `${c.type} ${c.overall} (min ${c.minSection})`;
-      } else {
-        desc = `${c.lang} ${c.type} ${c.overall || ''}`;
-      }
-      const timingTag = c.timing === 'before_departure' ? ' · dopo candidatura' : '';
-      return `<span class="summary-pill highlight">${escapeHtml(desc + timingTag)}</span>`;
-    });
+    if (certs.length === 0) {
+      pills.push('<span class="summary-pill">Nessuna certificazione inserita</span>');
+    } else {
+      certs.forEach(c => {
+        let desc = '';
+        if (c.type === 'CLA_TAL' || c.type === 'CEFR_UNIPD' || c.type === 'JLPT') {
+          desc = `${c.lang} ${c.cefr}`;
+        } else if (c.type === 'IELTS_ACADEMIC' || c.type === 'TOEFL_IBT' || c.type === 'TOEFL_2026') {
+          const minS = Math.min(c.reading || 0, c.listening || 0, c.writing || 0, c.speaking || 0);
+          desc = `${c.type.replace('_', ' ')} ${c.overall} (min ${minS})`;
+        } else if (c.type === 'DET' || c.type === 'CAMBRIDGE' || c.type === 'PTE_ACADEMIC') {
+          desc = `${c.type} ${c.overall} (min ${c.minSection})`;
+        } else {
+          desc = `${c.lang} ${c.type} ${c.overall || ''}`;
+        }
+        const timingTag = c.timing === 'before_departure' ? ' · dopo candidatura' : '';
+        pills.push(`<span class="summary-pill highlight">${escapeHtml(desc + timingTag)}</span>`);
+      });
+    }
 
     document.getElementById('profile-summary-pills').innerHTML = pills.join('');
   }
@@ -833,6 +843,13 @@
       leg.classList.toggle('hidden');
       document.getElementById('btn-toggle-legend').textContent =
         leg.classList.contains('hidden') ? 'Mostra legenda' : 'Nascondi legenda';
+    });
+
+    // Curriculum selector
+    document.getElementById('user-curriculum').addEventListener('change', e => {
+      state.profile.curriculum = e.target.value;
+      saveProfile();
+      renderAll();
     });
 
     // Add certification
