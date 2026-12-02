@@ -358,7 +358,7 @@
               </select>
             </div>
 
-            <button type="button" class="btn btn-sm" data-remove-cert="${idx}" title="Rimuovi certificazione">Rimuovi</button>
+            <button type="button" class="btn btn-danger btn-sm" data-remove-cert="${idx}" title="Rimuovi certificazione">&times; Rimuovi</button>
           </div>
 
           <div class="cert-row-scores">

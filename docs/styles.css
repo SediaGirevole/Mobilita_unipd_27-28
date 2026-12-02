@@ -466,6 +466,19 @@ html, body {
   font-size: 11.5px;
 }
 
+.btn-danger {
+  background: var(--no-bg);
+  color: var(--no-text);
+  border-color: var(--no-border);
+  font-weight: 700;
+}
+
+.btn-danger:hover {
+  background: #fee2e2;
+  border-color: #f87171;
+  color: #7f1d1d;
+}
+
 /* Badges / Pills */
 .badge {
   display: inline-flex;
