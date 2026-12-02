@@ -14,13 +14,25 @@
       "scala_punteggio_lingua": {
         "max_lingua_principale": 20,
         "punti_per_cefr": {
-          "B1": 0,
+          "Nessuno": 0,
+          "A1": 4,
+          "A2": 8,
+          "B1": 12,
           "B2": 16,
           "C1": 20,
           "C2": 20
         },
         "bonus_seconda_lingua_max": 10,
-        "note": "Alcune sedi (es. Québec FR, Giappone JP) prevedono fino a +10 pt di lingua bonus (tetto complessivo sede 60 vs 50)."
+        "note": "Alcune sedi (es. Québec FR, Giappone JP) prevedono fino a +10 pt di lingua bonus (tetto complessivo sede 60 vs 50).",
+        "punti_bonus_cefr": {
+          "Nessuno": 0,
+          "A1": 2,
+          "A2": 4,
+          "B1": 6,
+          "B2": 8,
+          "C1": 10,
+          "C2": 10
+        }
       },
       "regole_speciali": [
         "Art. 6.1 Doppia Mobilità: consentito il posticipo 1° -> 2° semestre (se accordo compatibile), vietato l'anticipo 2° -> 1° semestre.",
@@ -35,12 +47,24 @@
         "max_lingua_principale": 20,
         "punti_per_cefr": {
           "Nessuno": 0,
+          "A1": 4,
+          "A2": 8,
           "B1": 12,
           "B2": 16,
           "C1": 20,
           "C2": 20
         },
-        "punteggio_commissione": "0-20 pt (valutazione coerenza piano studi / Allegato 1)"
+        "punteggio_commissione": "0-20 pt (valutazione coerenza piano studi / Allegato 1)",
+        "bonus_seconda_lingua_max": 10,
+        "punti_bonus_cefr": {
+          "Nessuno": 0,
+          "A1": 2,
+          "A2": 4,
+          "B1": 6,
+          "B2": 8,
+          "C1": 10,
+          "C2": 10
+        }
       },
       "regole_speciali": [
         "Idoneità didattica rigorosa: preparare un piano corsi coerente in Allegato 1."
@@ -53,7 +77,10 @@
       "scala_punteggio_lingua": {
         "max_lingua_principale": 20,
         "punti_per_cefr": {
-          "B1": 8,
+          "Nessuno": 0,
+          "A1": 4,
+          "A2": 8,
+          "B1": 12,
           "B2": 16,
           "C1": 20,
           "C2": 20
@@ -64,7 +91,17 @@
           "C1": 10,
           "C2": 10
         },
-        "note": "Sulle sedi con lingua principale non-inglese (es. DE/FR), presentare soli corsi EN può dare 0 pt sulla lingua del Paese e max 8-10 pt sull'inglese."
+        "note": "Sulle sedi con lingua principale non-inglese (es. DE/FR), presentare soli corsi EN può dare 0 pt sulla lingua del Paese e max 8-10 pt sull'inglese.",
+        "bonus_seconda_lingua_max": 10,
+        "punti_bonus_cefr": {
+          "Nessuno": 0,
+          "A1": 2,
+          "A2": 4,
+          "B1": 6,
+          "B2": 8,
+          "C1": 10,
+          "C2": 10
+        }
       },
       "regole_speciali": [
         "Prevalenza Ateneo su Scuola: in caso di vincita e doppia accettazione in Uniweb tra Erasmus+ Ateneo ed Erasmus+ Scuola di Ingegneria, prevale d'ufficio la sede di Ateneo."
@@ -77,10 +114,23 @@
       "scala_punteggio_lingua": {
         "max_lingua_principale": 20,
         "punti_per_cefr": {
-          "B1": 8,
+          "Nessuno": 0,
+          "A1": 4,
+          "A2": 8,
+          "B1": 12,
           "B2": 16,
           "C1": 20,
           "C2": 20
+        },
+        "bonus_seconda_lingua_max": 10,
+        "punti_bonus_cefr": {
+          "Nessuno": 0,
+          "A1": 2,
+          "A2": 4,
+          "B1": 6,
+          "B2": 8,
+          "C1": 10,
+          "C2": 10
         }
       },
       "regole_speciali": [
@@ -90,29 +140,91 @@
   },
   "conversioni_cefr_unipd_indicative": {
     "IELTS_ACADEMIC": [
-      { "cefr": "B1", "min": 4.0, "max": 5.0 },
-      { "cefr": "B2", "min": 5.5, "max": 6.5 },
-      { "cefr": "C1", "min": 7.0, "max": 8.0 },
-      { "cefr": "C2", "min": 8.5, "max": 9.0 }
+      {
+        "cefr": "B1",
+        "min": 4.0,
+        "max": 5.0
+      },
+      {
+        "cefr": "B2",
+        "min": 5.5,
+        "max": 6.5
+      },
+      {
+        "cefr": "C1",
+        "min": 7.0,
+        "max": 8.0
+      },
+      {
+        "cefr": "C2",
+        "min": 8.5,
+        "max": 9.0
+      }
     ],
     "TOEFL_IBT": [
-      { "cefr": "B1", "min": 42, "max": 71 },
-      { "cefr": "B2", "min": 72, "max": 94 },
-      { "cefr": "C1", "min": 95, "max": 120 }
+      {
+        "cefr": "B1",
+        "min": 42,
+        "max": 71
+      },
+      {
+        "cefr": "B2",
+        "min": 72,
+        "max": 94
+      },
+      {
+        "cefr": "C1",
+        "min": 95,
+        "max": 120
+      }
     ],
     "TOEFL_2026": [
-      { "cefr": "B2", "min": 4.0, "max": 4.5 },
-      { "cefr": "C1", "min": 5.0, "max": 6.0 }
+      {
+        "cefr": "B2",
+        "min": 4.0,
+        "max": 4.5
+      },
+      {
+        "cefr": "C1",
+        "min": 5.0,
+        "max": 6.0
+      }
     ],
     "CAMBRIDGE_SCALE": [
-      { "cefr": "B1", "min": 140, "max": 159 },
-      { "cefr": "B2", "min": 160, "max": 179 },
-      { "cefr": "C1", "min": 180, "max": 199 },
-      { "cefr": "C2", "min": 200, "max": 230 }
+      {
+        "cefr": "B1",
+        "min": 140,
+        "max": 159
+      },
+      {
+        "cefr": "B2",
+        "min": 160,
+        "max": 179
+      },
+      {
+        "cefr": "C1",
+        "min": 180,
+        "max": 199
+      },
+      {
+        "cefr": "C2",
+        "min": 200,
+        "max": 230
+      }
     ],
     "DET": [
-      { "cefr": "B2", "min": 110, "max": 125, "note": "Soglia B2 tipica; >= 130 da verificare per equiparazione C1 con bando.ulisse" },
-      { "cefr": "C1_POTENZIALE", "min": 130, "max": 160, "note": "Equiparazione a C1 soggetta a conferma scritta bando.ulisse" }
+      {
+        "cefr": "B2",
+        "min": 110,
+        "max": 125,
+        "note": "Soglia B2 tipica; >= 130 da verificare per equiparazione C1 con bando.ulisse"
+      },
+      {
+        "cefr": "C1_POTENZIALE",
+        "min": 130,
+        "max": 160,
+        "note": "Equiparazione a C1 soggetta a conferma scritta bando.ulisse"
+      }
     ]
   },
   "modello_accessibilita_relativa": {

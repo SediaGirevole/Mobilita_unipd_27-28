@@ -468,6 +468,13 @@
     const resetBtn = document.getElementById('btn-reset-sort');
     if (resetBtn) resetBtn.classList.toggle('hidden', state.sort.key === 'geo');
 
+    document.querySelectorAll('thead th[data-sort]').forEach(th => {
+      th.classList.remove('sort-asc', 'sort-desc');
+      if (th.dataset.sort === state.sort.key) {
+        th.classList.add(state.sort.dir === 'asc' ? 'sort-asc' : 'sort-desc');
+      }
+    });
+
     if (state.sort.key !== 'geo') {
       const statoOrder = { SI: 1, COND: 2, NO: 3 };
       const accOrder = { Alta: 1, Media: 2, Contesa: 3, 'Non idonea': 4 };
@@ -769,6 +776,11 @@
       ? `<span class="badge ${ev.pt_10 > 0 ? 'badge-si' : 'badge-bando'} mono">+${ev.pt_10}/10 pt bonus (${escapeHtml(ev.bonus_lang_label)})</span>`
       : '';
 
+    const bEntry = state.bolliniMap.get(d.portale_idx);
+    const bollinoModalBadge = bEntry && bEntry.bollino_portale && bEntry.bollino_portale !== 'N/A_NO_ULISSE'
+      ? `<span class="badge badge-bando" title="${escapeHtml(bEntry.bollino_descrizione_portale || '')}">Portale UNIPD: ${escapeHtml(bEntry.bollino_portale)}</span>`
+      : '';
+
     document.getElementById('modal-body').innerHTML = `
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         ${statoBadgeHtml(ev.stato)}
@@ -776,6 +788,7 @@
         <span class="badge badge-bando">Tier: ${escapeHtml(state.tiers[d.portale_idx] || 'Non valutata')}</span>
         <span class="badge badge-bando mono">Lingua: ${ev.pt_20}/20 pt (Gap ${ev.gap_linguistico})</span>
         ${bonusBadge}
+        ${bollinoModalBadge}
       </div>
 
       <div class="detail-grid">
@@ -815,6 +828,7 @@
         </div>
       </div>
 
+      ${d.lingua_2728 ? `<div><p class="section-label">Testo Originale Requisiti Lingua (Portale)</p><div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(d.lingua_2728)}</div></div>` : ''}
       ${d.dipartimento_fit ? `<div><p class="section-label">Area / Dipartimento Fit</p><div>${escapeHtml(d.dipartimento_fit)}</div></div>` : ''}
       ${d.note_esami ? `<div><p class="section-label">Note Esami &amp; Strategia</p><div>${escapeHtml(d.note_esami)}</div></div>` : ''}
       ${d.attivita_2728 ? `<div><p class="section-label">Attività Ammesse</p><div style="font-size:12.5px;color:var(--text-secondary);">${escapeHtml(d.attivita_2728)}</div></div>` : ''}

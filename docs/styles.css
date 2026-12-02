@@ -540,6 +540,18 @@ thead th:hover {
   color: var(--text);
 }
 
+thead th.sort-asc::after {
+  content: ' ▲';
+  font-size: 9px;
+  color: var(--primary);
+}
+
+thead th.sort-desc::after {
+  content: ' ▼';
+  font-size: 9px;
+  color: var(--primary);
+}
+
 tbody tr {
   border-bottom: 1px solid var(--border);
   transition: background 0.12s ease;
