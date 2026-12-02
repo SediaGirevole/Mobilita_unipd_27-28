@@ -23,6 +23,9 @@
     if (a.eval.gap_linguistico !== b.eval.gap_linguistico) {
       return a.eval.gap_linguistico - b.eval.gap_linguistico;
     }
+    if ((b.eval.pt_10 || 0) !== (a.eval.pt_10 || 0)) {
+      return (b.eval.pt_10 || 0) - (a.eval.pt_10 || 0);
+    }
     const rA = a.dest.r_2728_proiettato != null ? Number(a.dest.r_2728_proiettato) : 99;
     const rB = b.dest.r_2728_proiettato != null ? Number(b.dest.r_2728_proiettato) : 99;
     if (rA !== rB) return rA - rB;

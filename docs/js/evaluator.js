@@ -324,6 +324,18 @@
     return best;
   }
 
+  const CODE_TO_LANG_NAME = {
+    EN: 'Inglese',
+    FR: 'Francese',
+    DE: 'Tedesco',
+    ES: 'Spagnolo',
+    PT: 'Portoghese',
+    NL: 'Olandese',
+    JP: 'Giapponese',
+    KR: 'Coreano',
+    ZH: 'Cinese'
+  };
+
   function computeLanguageScore(dest, rules, profile, bandiRegole, bolliniEntry) {
     const bandoKey = dest.programma_db;
 
@@ -343,14 +355,15 @@
 
     let pt20 = 0;
     let pt10 = 0;
-    let maxLingua = 20;
+    const maxLingua = 20;
+    let bonusLangLabel = '';
 
     if (bandoKey === 'Erasmus_Ingegneria') {
       // Regola Scuola di Ingegneria: 20 pt sempre Inglese; 10 pt bonus sulla lingua del Paese
       pt20 = getBestLangPoints('EN', appCerts, SCALE_20);
       const bonusLang = ING_COUNTRY_BONUS_LANG[dest.paese];
       if (bonusLang) {
-        maxLingua = 30;
+        bonusLangLabel = CODE_TO_LANG_NAME[bonusLang] || bonusLang;
         pt10 = getBestLangPoints(bonusLang, appCerts, SCALE_10);
       }
     } else if (bolliniEntry) {
@@ -366,7 +379,7 @@
       if (!isOptionalOther) {
         const codes10 = parseLangCodes(l10);
         if (codes10.length > 0) {
-          maxLingua = 30;
+          bonusLangLabel = codes10.map(c => CODE_TO_LANG_NAME[c] || c).join('/');
           pt10 = Math.max(...codes10.map(code => getBestLangPoints(code, appCerts, SCALE_10)));
         }
       }
@@ -377,38 +390,57 @@
     }
 
     const ptLingua = pt20 + pt10;
-    const gapLinguistico = Math.max(0, maxLingua - ptLingua);
+    // Il Gap è calcolato rispetto ai 20 pt principali: non avere la lingua bonus non penalizza
+    const gapLinguistico = Math.max(0, maxLingua - pt20);
     return {
       pt_lingua: ptLingua,
       pt_20: pt20,
       pt_10: pt10,
       max_lingua_sede: maxLingua,
+      bonus_lang_label: bonusLangLabel,
       gap_linguistico: gapLinguistico,
       en_cefr: bestEnCefr
     };
   }
 
-  function computeAccessibility(dest, stato, gapLinguistico) {
-    if (stato === 'NO') return 'Non idonea';
-    if (stato === 'COND') return 'Contesa';
+  function computeAccessibility(dest, stato, gapLinguistico, pt10) {
+    if (stato === 'NO') return { accessibilita: 'Non idonea', boostedByBonus: false };
+    if (stato === 'COND') return { accessibilita: 'Contesa', boostedByBonus: false };
 
     const r27 = dest.r_2728_proiettato != null ? Number(dest.r_2728_proiettato) : 99;
     const posti2a = Number(dest.posti_2a) || 0;
     const subentrati = Number(dest.subentrati_vinc) || 0;
 
+    let base = 'Contesa';
     const isAlta =
       (r27 <= 1.5 || posti2a > 0 || (subentrati >= 2 && r27 <= 2.5)) &&
       gapLinguistico === 0;
 
-    if (isAlta) return 'Alta';
+    if (isAlta) {
+      base = 'Alta';
+    } else {
+      const isMedia =
+        (r27 > 1.5 && r27 <= 3.5 && gapLinguistico <= 4) ||
+        (r27 <= 1.5 && gapLinguistico > 0 && gapLinguistico <= 4);
+      if (isMedia) base = 'Media';
+    }
 
-    const isMedia =
-      (r27 > 1.5 && r27 <= 3.5 && gapLinguistico <= 4) ||
-      (r27 <= 1.5 && gapLinguistico > 0 && gapLinguistico <= 4);
+    // Vantaggio asimmetrico della lingua bonus (pt10 >= 6, cioè B1+):
+    // quasi nessuno possiede la seconda lingua, quindi chi ce l'ha ottiene un boost di accessibilità
+    const bonus = Number(pt10) || 0;
+    if (gapLinguistico === 0 && bonus >= 6) {
+      if (base === 'Media') {
+        return { accessibilita: 'Alta', boostedByBonus: true };
+      }
+      if (base === 'Contesa') {
+        if (bonus >= 8 && r27 <= 6.0) {
+          return { accessibilita: 'Alta', boostedByBonus: true };
+        }
+        return { accessibilita: 'Media', boostedByBonus: true };
+      }
+    }
 
-    if (isMedia) return 'Media';
-
-    return 'Contesa';
+    return { accessibilita: base, boostedByBonus: false };
   }
 
   function evaluateDestination(dest, allReqs, profile, bandiRegole, bolliniEntry) {
@@ -523,14 +555,15 @@
       }
     }
 
-    const accessibilita = computeAccessibility(dest, stato, langScore.gap_linguistico);
+    const { accessibilita, boostedByBonus } = computeAccessibility(dest, stato, langScore.gap_linguistico, langScore.pt_10);
 
     return {
       stato,
       motivo,
       ruleResults,
       ...langScore,
-      accessibilita
+      accessibilita,
+      boostedByBonus
     };
   }
 

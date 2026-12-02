@@ -392,10 +392,11 @@
     return '<span class="badge badge-no">NO</span>';
   }
 
-  function accessBadgeHtml(acc) {
-    if (acc === 'Alta') return '<span class="badge badge-alta">Alta</span>';
-    if (acc === 'Media') return '<span class="badge badge-media">Media</span>';
-    if (acc === 'Contesa') return '<span class="badge badge-contesa">Contesa</span>';
+  function accessBadgeHtml(acc, boosted) {
+    const tag = boosted ? ' (+Bonus)' : '';
+    if (acc === 'Alta') return `<span class="badge badge-alta">Alta${tag}</span>`;
+    if (acc === 'Media') return `<span class="badge badge-media">Media${tag}</span>`;
+    if (acc === 'Contesa') return `<span class="badge badge-contesa">Contesa</span>`;
     return '<span class="badge badge-bando">Non idonea</span>';
   }
 
@@ -503,7 +504,9 @@
       const r27 = d.r_2728_proiettato != null ? `${d.r_2728_proiettato}x` : 'N/D';
       const subInfo = d.subentrati_vinc > 0 ? ` · ${d.subentrati_vinc} sub.` : '';
       const p2aInfo = d.posti_2a > 0 ? ` · ${d.posti_2a} in 2ª` : '';
-      const langBreak = ev.max_lingua_sede === 30 ? ` (${ev.pt_20}+${ev.pt_10})` : '';
+      const bonusHtml = ev.bonus_lang_label
+        ? `<div class="dest-meta" style="${ev.pt_10 > 0 ? 'color:var(--si-text);font-weight:700;' : ''}">+${ev.pt_10}/10 pt bonus (${escapeHtml(ev.bonus_lang_label)})</div>`
+        : '';
 
       return `
         <tr>
@@ -517,8 +520,9 @@
             <div class="reason-text">${escapeHtml(ev.motivo)}</div>
           </td>
           <td class="mono">
-            <strong>${ev.pt_lingua}/${ev.max_lingua_sede}</strong><span style="font-size:11px;color:var(--muted);">${langBreak}</span>
+            <strong>${ev.pt_20}/20</strong>
             <div class="dest-meta">Gap: ${ev.gap_linguistico} pt</div>
+            ${bonusHtml}
           </td>
           <td class="mono">
             <strong>${d.posti_lm_2728 ?? '-'}</strong> posti
@@ -529,7 +533,7 @@
             <div class="dest-meta">${escapeHtml(subInfo + p2aInfo) || 'Nessun subentro'}</div>
             ${bollinoBadgeHtml(bEntry)}
           </td>
-          <td>${accessBadgeHtml(ev.accessibilita)}</td>
+          <td>${accessBadgeHtml(ev.accessibilita, ev.boostedByBonus)}</td>
           <td>
             <select class="tier-select" data-tier-id="${d.portale_idx}" aria-label="Tier per ${escapeHtml(d.nome)}">
               ${TIER_OPTIONS.map(t => `<option value="${t}" ${t === userTier ? 'selected' : ''}>${t}</option>`).join('')}
@@ -701,11 +705,11 @@
                   </div>
                   <div style="display:flex;gap:5px;align-items:center;">
                     ${statoBadgeHtml(p.eval.stato)}
-                    ${accessBadgeHtml(p.eval.accessibilita)}
+                    ${accessBadgeHtml(p.eval.accessibilita, p.eval.boostedByBonus)}
                   </div>
                 </div>
                 <div class="dest-meta mono" style="margin-top:6px;">
-                  Lingua: ${p.eval.pt_lingua}/${p.eval.max_lingua_sede} pt (gap ${p.eval.gap_linguistico}) · Pressione R27: ${r27}
+                  Lingua: ${p.eval.pt_20}/20${p.eval.pt_10 > 0 ? ` + ${p.eval.pt_10} bonus` : ''} pt (gap ${p.eval.gap_linguistico}) · Pressione R27: ${r27}
                 </div>
               </div>
             `;
@@ -725,13 +729,17 @@
 
     const r26 = d.r_domanda_1a != null ? `${d.r_domanda_1a}x` : 'Nuovo';
     const r27 = d.r_2728_proiettato != null ? `${d.r_2728_proiettato}x` : 'N/D';
+    const bonusBadge = ev.bonus_lang_label
+      ? `<span class="badge ${ev.pt_10 > 0 ? 'badge-si' : 'badge-bando'} mono">+${ev.pt_10}/10 pt bonus (${escapeHtml(ev.bonus_lang_label)})</span>`
+      : '';
 
     document.getElementById('modal-body').innerHTML = `
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         ${statoBadgeHtml(ev.stato)}
-        ${accessBadgeHtml(ev.accessibilita)}
+        ${accessBadgeHtml(ev.accessibilita, ev.boostedByBonus)}
         <span class="badge badge-bando">Tier: ${escapeHtml(state.tiers[d.portale_idx] || 'Non valutata')}</span>
-        <span class="badge badge-bando mono">Lingua: ${ev.pt_lingua}/${ev.max_lingua_sede} pt (Gap ${ev.gap_linguistico})</span>
+        <span class="badge badge-bando mono">Lingua: ${ev.pt_20}/20 pt (Gap ${ev.gap_linguistico})</span>
+        ${bonusBadge}
       </div>
 
       <div class="detail-grid">
